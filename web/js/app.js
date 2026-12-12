@@ -2,7 +2,7 @@ import { startBloom } from './bloom.js?v=c8a21d33';
 import { startTitle } from './title.js?v=141a34e7';
 import { FLAGS, decodeFlags, isAddress, isPoolId } from './hooks.js?v=27645d4e';
 import { initWatch, toggle as toggleWatch, watched } from './watch.js?v=eb1610a6';
-import { openShare } from './card.js?v=e22b3dce';
+import { openShare } from './card.js?v=cca3ba69';
 import { wallet, connect, onWallet, sendSteps, hasWallet } from './wallet.js?v=475a1848';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -545,7 +545,7 @@ document.addEventListener('click', async (e) => {
       const token = c.dataset.card;
       const q = await quickFor(token);
       const letter = c.dataset.grade || '?';
-      await openShare({ token, symbol: c.dataset.sym || q?.symbol, grade: letter, verdict: VERDICT[letter] ?? VERDICT['?'],
+      await openShare({ token, symbol: c.dataset.sym || q?.symbol, grade: letter, verdict: VERDICT[letter] ?? VERDICT['?'], reason: lastReason,
         answers: q?.answers ? QORDER.map((k) => q.answers[k]).filter(Boolean) : [], site: location.origin });
     } catch (err) { alertBox(err.message || 'Could not draw the card.'); }
     finally { c.removeAttribute('aria-busy'); }
@@ -553,7 +553,17 @@ document.addEventListener('click', async (e) => {
 });
 initWatch((token) => api(`/api/quick?q=${encodeURIComponent(token)}`, AbortSignal.timeout?.(60_000)));
 
+// the reason behind the grade, for the share card: the worst finding from the token or its headline pool
+let lastReason = null;
+function topReason(r) {
+  const rank = { high: 3, medium: 2, low: 1 };
+  const pools = r.kind === 'pool' ? [r] : (r.pools || []).filter((p) => p.pool?.address === r.headlinePool);
+  const all = [...(r.tokenFindings || []), ...(r.findings || []), ...pools.flatMap((p) => p.findings || [])].filter((f) => rank[f.level]);
+  all.sort((x, y) => rank[y.level] - rank[x.level]);
+  return all[0] ? { level: all[0].level, title: all[0].title } : null;
+}
 function renderScan(r) {
+  lastReason = topReason(r);
   const body = $('#result-body');
   if (r.error && !r.kind) { body.innerHTML = `<div class="card err-box"><strong>Couldn't check that.</strong><p>${esc(r.error)}</p></div>`; return; }
   if (r.kind === 'unknown') { body.innerHTML = `<div class="card empty-state"><strong>No pools found for ${esc(short(r.address))}.</strong><p>${esc(r.error)}</p></div>`; return; }

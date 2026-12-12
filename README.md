@@ -45,6 +45,35 @@ Preswap never asks for a seed phrase or private key and never holds funds.
 
 Grades run from A to F. A check that could not finish is shown as **?**, never as a pass. For a token, the headline grade is the worst of its biggest pools with real liquidity, so a clean side pool cannot hide a bad main one.
 
+## Claims and the code behind them
+
+Every claim on the site, and where to check it. Paths are in this repository.
+
+| Claim on preswap.cloud | Where it runs |
+|---|---|
+| First answers in a few seconds: sell works, tax, owner/creator share, liquidity | `server/lib/quick.js` → `quickCheck`, `quickAnswers` |
+| Sell and tax come from the token's own transfer code, simulated | `server/lib/chain.js` → `tokenTransferTest` (`eth_simulateV1`); `server/lib/scan.js` → `transferFindings` |
+| Sell-back tested again after +1 hour, +1 day, +7 days | `server/lib/chain.js` → `tokenTransferTest` (block time moved forward with `blockOverrides`) |
+| Hook X-ray: the 14 permission bits, proxy, owner, verified source | `server/lib/hooks.js` → `decodeFlags`, `analyzeBytecode`; `server/lib/scan.js` → `hookFindings` |
+| Buy and sell cost at two sizes: price impact separated from a hidden cut | `server/lib/scan.js` → `feeTest`, `feeFindings` |
+| Real swap through the Universal Router compared with the quote | `server/lib/exec.js` → `realSwap`, `execGap`; `server/lib/scan.js` → `execFindings` |
+| Owner switches found in the bytecode (mint, blacklist, pause, fees…) | `server/lib/switches.js` → `findSwitches`, `switchFindings` |
+| Who can pull the liquidity: owner of each v4 LP position | `server/lib/lp.js` → `lpOwnership`, `lpFindings` |
+| Holder concentration, creator share, launch-window wallets | `server/lib/holders.js` → `holders`, `holderFindings` |
+| Launch buyers: first swaps, creator self-buy, quick flips | `server/lib/scan.js` → `launchBuyers`, `launchFindings` |
+| Pons v2 launch data (snipe-tax exempt wallets) | `server/lib/pons.js` → `ponsIntel`, `ponsFindings` |
+| How much you can trade under a price impact | `server/lib/sizes.js` → `sizeCurve`, `maxSizeUnder` |
+| A–F grade: the deepest pool sets it, a liquid trap pool pulls it down | `server/lib/scan.js` → `gradeOf`, `headlineOf` |
+| New pools graded live (every 90 s) | `server/lib/radar.js` → `radarTick` |
+| EIP-7702 wallet check | `server/lib/chain.js` → `walletInfo` (`/api/wallet`) |
+| Buy is refused when the sell-back test fails; selling is never blocked | `server/lib/swap.js` → `gate`, `prepareAnySwap` |
+| Nothing is signed by Preswap: your wallet signs every step | `web/js/wallet.js` (EIP-1193, chain 4663 only) |
+| Watchlist alerts while the tab is open | `web/js/watch.js` |
+| Share card drawn in your browser, no upload | `web/js/card.js` |
+| Terminal and Node client | `cli/` (npm: `preswap`) |
+
+What the site does **not** claim: a grade is not a promise, it cannot read intent, and simulations describe the moment of the check.
+
 ## Limits
 
 - A hook can change behaviour after you check it. A grade describes the moment of the check.

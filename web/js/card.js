@@ -20,7 +20,7 @@ function dither(ctx, x0, y0, w, h, color, seed = 7) {
   }
 }
 
-/** Draw the card. data: { symbol, name, token, grade, verdict, answers: [{state,label}], site } */
+/** Draw the card. data: { symbol, name, token, grade, verdict, reason: {level,title}, answers: [{state,label}], site } */
 export async function drawCard(data) {
   await document.fonts?.ready;
   const c = document.createElement('canvas');
@@ -37,7 +37,7 @@ export async function drawCard(data) {
   ctx.strokeStyle = css('--rule-2'); ctx.strokeRect(48.5, 48.5, W - 97, H - 201);
 
   // brand
-  const mark = new Image(); mark.src = '/brand/mark-curl.svg';
+  const mark = new Image(); mark.src = '/brand/mark-bloom-clear.svg';
   await mark.decode().catch(() => {});
   if (mark.complete && mark.naturalWidth) ctx.drawImage(mark, 80, 80, 44, 44);
   ctx.fillStyle = css('--ink'); ctx.font = `600 30px ${font}`; ctx.textBaseline = 'middle';
@@ -63,6 +63,20 @@ export async function drawCard(data) {
   let line = '', y = 290;
   for (const w of words) { const t = line ? `${line} ${w}` : w; if (ctx.measureText(t).width > 780) { ctx.fillText(line, 320, y); line = w; y += 34; } else line = t; }
   if (line) ctx.fillText(line, 320, y);
+  // the main reason, so a red grade next to green answers still makes sense
+  if (data.reason?.title) {
+    const lv = data.reason.level === 'high' ? '--risk-high' : data.reason.level === 'medium' ? '--risk-mid' : '--ink-2';
+    ctx.font = `600 22px ${mono}`; ctx.fillStyle = css(lv);
+    const tag = `${String(data.reason.level).toUpperCase()}  `;
+    ctx.fillText(tag, 320, y + 46);
+    ctx.font = `500 24px ${font}`; ctx.fillStyle = css('--ink');
+    let t = String(data.reason.title);
+    const room = 780 - ctx.measureText(tag).width - 20;
+    while (ctx.measureText(t).width > room && t.length > 4) t = t.slice(0, -2);
+    if (t !== String(data.reason.title)) t = t.trimEnd() + '…';
+    ctx.font = `600 22px ${mono}`; const tw = ctx.measureText(tag).width;
+    ctx.font = `500 24px ${font}`; ctx.fillText(t, 320 + tw + 8, y + 46);
+  }
 
   // the quick answers as pills
   let x = 80; const py = 410;
@@ -79,10 +93,11 @@ export async function drawCard(data) {
   }
 
   // footer: domain bottom right, disclaimer bottom left
-  ctx.fillStyle = css('--ink'); ctx.fillRect(0, H - 56, W, 56);
-  ctx.fillStyle = css('--paper'); ctx.font = `600 24px ${mono}`; ctx.textAlign = 'right';
+  ctx.fillStyle = css('--paper-2'); ctx.fillRect(0, H - 56, W, 56);
+  ctx.strokeStyle = css('--rule-2'); ctx.beginPath(); ctx.moveTo(0, H - 55.5); ctx.lineTo(W, H - 55.5); ctx.stroke();
+  ctx.fillStyle = css('--ink'); ctx.font = `600 24px ${mono}`; ctx.textAlign = 'right';
   ctx.fillText(data.site.replace(/^https?:\/\//, ''), W - 40, H - 28);
-  ctx.textAlign = 'left'; ctx.font = `500 16px ${mono}`; ctx.fillStyle = css('--accent-soft');
+  ctx.textAlign = 'left'; ctx.font = `500 16px ${mono}`; ctx.fillStyle = css('--ink-3');
   ctx.fillText(`Checked ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · simulated, nothing signed · not financial advice`, 40, H - 28);
   return c;
 }
