@@ -1,0 +1,5 @@
+# keep LF everywhere: the CLI shebang breaks on macOS/Linux with CRLF
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary
