@@ -1,6 +1,6 @@
 {
   "name": "preswap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check a Robinhood Chain token or Uniswap v4 pool before you swap: sell test, tax, creator share, hook risks and an A–F grade, from the terminal or Node.",
   "type": "module",
   "main": "./index.js",
