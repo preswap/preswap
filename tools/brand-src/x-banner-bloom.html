@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../web/css/tokens.css"><link rel="stylesheet" href="../../web/css/site.css">
+<style>
+@font-face{font-family:Geist;src:url(../../web/fonts/Geist-Variable.woff2);font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(../../web/fonts/GeistMono-Variable.woff2);font-weight:100 900}
+html,body{margin:0;width:1500px;height:500px;overflow:hidden;background:var(--paper)}
+.stage{position:absolute;inset:0}
+.wave{position:absolute;inset:0;overflow:hidden;transform:scaleX(-1)}
+.wave canvas#terrain{position:absolute;left:0;top:0}
+h1{position:absolute;right:72px;top:92px;margin:0;font:500 78px/.9 var(--font);letter-spacing:-.045em;text-transform:uppercase;text-align:right;color:var(--ink)}
+h1 em{font-style:italic;color:var(--accent-mid)}
+.meta{position:absolute;right:72px;top:46px;font:500 14px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.sub{position:absolute;right:72px;top:274px;font:500 16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.u{position:absolute;right:72px;bottom:44px;font:500 24px var(--mono);color:var(--ink);padding:8px 14px;border:1px solid var(--rule-2);background:rgba(5,6,8,.8)}
+</style></head><body>
+<div class="stage"><div class="wave"><canvas id="terrain"></canvas></div></div>
+<div class="meta">Robinhood Chain · Uniswap v4</div>
+<h1>Check the <em>token</em>.<br>Then <em>trade</em> it.</h1>
+<div class="sub">sell test · tax · creator share · hook risks</div>
+<div class="u">preswap.cloud</div>
+<script type="module">import { startBloom } from "../../web/js/bloom.js"; startBloom(document.getElementById('terrain'));</script>
+</body></html>

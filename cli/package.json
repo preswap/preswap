@@ -1,0 +1,17 @@
+{
+  "name": "preswap",
+  "version": "0.1.0",
+  "description": "Check a Robinhood Chain token or Uniswap v4 pool before you swap: sell test, tax, creator share, hook risks and an A–F grade, from the terminal or Node.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": { ".": "./index.js" },
+  "bin": { "preswap": "./bin/preswap.js" },
+  "files": ["index.js", "bin/", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "keywords": ["robinhood-chain", "uniswap-v4", "hooks", "honeypot", "token-checker", "defi", "security", "cli"],
+  "homepage": "https://preswap.cloud",
+  "repository": { "type": "git", "url": "git+https://github.com/preswap/preswap.git", "directory": "cli" },
+  "bugs": { "url": "https://github.com/preswap/preswap/issues" },
+  "license": "MIT",
+  "author": "Preswap"
+}

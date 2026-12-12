@@ -25,6 +25,15 @@ Paste a token address, a v4 pool id, or a GeckoTerminal / DexScreener / explorer
 | Pons launch intel | For Pons v2 tokens: wallets exempted from the snipe tax, their holdings, the creator's other launches. |
 | Launch-hook pools | Reads the frozen Launch Blocks of pools on the shared launch hook and lists every charge in plain words. |
 
+## Command line and Node
+
+```sh
+npx preswap 0x378A50eaC56f45Fb74e4cE7F1962dbCA33515c14   # first answers, then the full check
+npx preswap 0x… --fail-on D --json                      # for bots: exit 2 on D, F or ?
+```
+
+The package lives in [cli/](cli/) (no dependencies, Node 18+) and calls the same API as the site.
+
 ## Act on it (optional, signed in your wallet)
 
 - **Trade.** Buy or sell from a pool card. Pools on the shared launch hook go through that protocol's own router (built with its official MIT-licensed SDK); other v4 pools through Uniswap's Universal Router. The exact transaction is simulated from your wallet first and the minimum you receive is set from that simulation. Buys into a pool whose sell test failed are refused; D, F and unfinished grades need an explicit confirmation; sells are never blocked. Approvals are for the exact amount.
