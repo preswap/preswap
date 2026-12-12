@@ -1,4 +1,4 @@
-import { startTerrain } from './terrain.js?v=01959584';
+import { startBloom } from './bloom.js?v=c8a21d33';
 import { startTitle } from './title.js?v=141a34e7';
 import { FLAGS, decodeFlags, isAddress, isPoolId } from './hooks.js?v=27645d4e';
 import { initWatch, toggle as toggleWatch, watched } from './watch.js?v=eb1610a6';
@@ -77,7 +77,7 @@ revealCheck();
 setTimeout(() => { if (pending.some((el) => el.getBoundingClientRect().top < innerHeight)) pending.forEach((el) => el.classList.add('in')); }, 4000);
 
 // ---------- hero terrain ----------
-const terrain = startTerrain($('#terrain'));
+const terrain = startBloom($('#terrain'));
 startTitle($('#hero-title'));
 
 // ---------- stats ----------

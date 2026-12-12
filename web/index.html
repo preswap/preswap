@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preswap — check the token, then trade it</title>
 <meta name="description" content="Free pre-trade check for Robinhood Chain: see what a Uniswap v4 hook can do to your swap, what a round trip really costs, and who bought in the first minute.">
-<meta name="theme-color" content="#fbfcfe">
+<meta name="theme-color" content="#050608">
 <link rel="canonical" href="%SITE_URL%/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Preswap">
 <meta property="og:title" content="Preswap — check the token, then trade it">
 <meta property="og:description" content="Free pre-trade check for Robinhood Chain: hook permissions, a simulated buy-and-sell, token transfer tax, and who bought first.">
 <meta property="og:url" content="%SITE_URL%/">
-<meta property="og:image" content="%SITE_URL%/og.png?v=ffc1383f">
+<meta property="og:image" content="%SITE_URL%/og.png?v=e312ce84">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="%SITE_URL%/og.png?v=ffc1383f">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fa807172">
+<meta name="twitter:image" content="%SITE_URL%/og.png?v=e312ce84">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4799f7d5">
 <link rel="manifest" href="/site.webmanifest?v=0351ea0d">
-<link rel="icon" href="/favicon.svg?v=21a2f6ec" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=5f70c5e6" type="image/svg+xml">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/tokens.css?v=40b071d5">
-<link rel="stylesheet" href="/css/site.css?v=a2cf84df">
-<script type="module" src="/js/app.js?v=0d8e9c2d"></script>
+<link rel="stylesheet" href="/css/tokens.css?v=4c2a01b0">
+<link rel="stylesheet" href="/css/site.css?v=a3c5945e">
+<script type="module" src="/js/app.js?v=02c20d75"></script>
   <meta name="twitter:site" content="@preswapcloud">
 </head>
 <body>
@@ -32,7 +32,7 @@
 
 <header class="nav frame">
   <a class="brand" href="/" aria-label="Preswap home">
-    <img class="mark" src="/brand/mark-curl.svg?v=a93edc2f" width="32" height="32" alt="">
+    <img class="mark" src="/brand/mark-bloom.svg?v=da32d33f" width="32" height="32" alt="">
     <span class="brand-name">Preswap</span>
   </a>
   <nav class="nav-links" aria-label="Main">
@@ -53,7 +53,7 @@
   <!-- HERO + CHECKER -->
   <section class="hero frame grid-box" id="check">
     <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
-    <p class="eyebrow"><span class="sq"></span>Robinhood Chain · Uniswap v4 hooks</p>
+    <div class="hero-meta mono" aria-hidden="true"><span>Robinhood Chain · 4663</span><span>Uniswap v4 hooks</span><span>Read-only checks</span></div>
     <h1 class="hero-title" id="hero-title"><span class="sr">Check the token. Then trade it.</span>
       <span class="line" aria-hidden="true">Check the <span class="dither">token</span>.</span>
       <span class="line" aria-hidden="true">Then <span class="dither">trade</span> it.</span>
@@ -101,7 +101,7 @@
   <section class="frame grid-box checks fx sec-ink fx-dots">
     <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
     <div class="split">
-      <h2 class="h2 reveal">Every check,<br>then the trade.</h2>
+      <h2 class="h2 reveal"><em>Every check,</em><br>then the trade.</h2>
       <p class="lead reveal">Every number comes from Robinhood Chain or GeckoTerminal when you ask (some reads are cached for a few minutes). If we can't read it, you see "—", not a guess.</p>
     </div>
     <div class="check-grid">
@@ -166,7 +166,7 @@
         <p class="mono">Watch what you bought. Preswap re-checks it and alerts you if selling breaks, tax rises, liquidity drains or the creator sells.</p>
       </article>
     </div>
-    <div class="band">
+    <div class="band" data-bloom="corner">
       <p>Hooks run on most v4 trades on Robinhood Chain.<br><span class="muted">Bitquery counted 74.5% of v4 trades going through a hook.</span></p>
       <div class="band-stat"><span class="mono" data-stat="scansTotal">—</span><small class="mono">checks run here</small></div>
       <div class="band-stat"><span class="mono" data-stat="radarPools">—</span><small class="mono">pools on the radar</small></div>
@@ -177,7 +177,7 @@
   <section class="frame grid-box trip fx sec-wash fx-grid">
     <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
     <p class="eyebrow"><span class="sq"></span>How the cost test works</p>
-    <h2 class="h2 reveal">Buy a little. Sell it back.<br>Compare with the label.</h2>
+    <h2 class="h2 reveal"><em>Buy a little. Sell it back.</em><br>Compare with the label.</h2>
     <ol class="trip-steps" id="trip">
       <li><button type="button" aria-pressed="true" data-step="0"><span class="mono">01</span> Quote a buy</button></li>
       <li><button type="button" aria-pressed="false" data-step="1"><span class="mono">02</span> Quote the sell</button></li>
@@ -205,7 +205,7 @@
     <div class="split">
       <div>
         <p class="eyebrow"><span class="sq live"></span>Launch radar · live</p>
-        <h2 class="h2 reveal">New pools, graded<br>as they appear.</h2>
+        <h2 class="h2 reveal"><em>New pools,</em> graded<br>as they appear.</h2>
       </div>
       <div class="radar-tools">
         <p class="lead">Dust and spoof pools are dropped. Each new v4 pool gets its hook read automatically. Radar letters come from permission flags only, so the best a fresh pool gets here is B. Open a pool for the full buy-and-sell and token test. <span class="muted mono" id="radar-updated"></span></p>
@@ -231,7 +231,7 @@
     <div class="split">
       <div>
         <p class="eyebrow"><span class="sq"></span>Tool · hook bit decoder</p>
-        <h2 class="h2 reveal">A hook's powers are<br>written in its address.</h2>
+        <h2 class="h2 reveal"><em>A hook's powers</em> are<br>written in its address.</h2>
       </div>
       <p class="lead">Uniswap v4 stores a hook's permissions in the last 14 bits of its address. Paste any hook, or flip the bits yourself, and read what that hook is allowed to do.</p>
     </div>
@@ -251,7 +251,7 @@
     <div class="split">
       <div>
         <p class="eyebrow"><span class="sq"></span>Watchlist</p>
-        <h2 class="h2 reveal">Bought it?<br>We keep checking.</h2>
+        <h2 class="h2 reveal"><em>Bought it?</em><br>We keep checking.</h2>
       </div>
       <p class="lead reveal">Press Watch on any result. Every few minutes Preswap re-runs the quick check and compares: selling stops working, tax goes up, liquidity drops by half, or the creator sells. Your list lives in this browser only, and alerts fire while a Preswap tab is open.</p>
     </div>
@@ -269,7 +269,7 @@
     <div class="split">
       <div>
         <p class="eyebrow"><span class="sq"></span>Wallet check</p>
-        <h2 class="h2 reveal">Is your wallet<br>still yours?</h2>
+        <h2 class="h2 reveal"><em>Is your wallet</em><br>still yours?</h2>
       </div>
       <p class="lead">Since EIP-7702, a wallet can hand its code to a contract with one signature. Sweeper bots use it to empty wallets instantly. Check any address — no connection needed.</p>
     </div>
@@ -287,7 +287,7 @@
   <!-- FAQ -->
   <section class="frame grid-box faq fx fx-dots-light" id="faq">
     <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
-    <h2 class="h2 reveal">Straight answers.</h2>
+    <h2 class="h2 reveal"><em>Straight</em> answers.</h2>
     <div class="faq-list">
       <details><summary>Does a good grade mean it is safe?</summary><p>No. A grade sums up what code is <em>able</em> to do and what a simulation returned right now. It cannot read intent, and it cannot see what happens off-chain. Teams still rug pools with clean hooks.</p></details>
       <details><summary>Can a hook fool the simulation?</summary><p>Yes. A hook can act differently inside a real transaction than inside the quoter. That is why a hook that can change swap amounts, or can be upgraded, stays flagged even when the simulated cost looks fine.</p></details>
@@ -302,8 +302,17 @@
 </main>
 
 <footer class="footer frame sec-ink">
+  <div class="horizon" data-bloom="horizon" aria-hidden="true"></div>
+  <p class="foot-title"><em>Check first.</em><br>Every time.</p>
+  <nav class="foot-cols" aria-label="Footer">
+    <a href="#check"><span class="mono">01</span>Check a token</a>
+    <a href="#watch"><span class="mono">02</span>Watch what you bought</a>
+    <a href="/launch"><span class="mono">03</span>Launch with rules built in</a>
+    <a href="#radar"><span class="mono">04</span>New pools, live</a>
+    <a href="https://github.com/preswap/preswap" rel="noopener" target="_blank"><span class="mono">05</span>Read the code</a>
+  </nav>
   <div class="foot-row">
-    <a class="brand" href="/"><img class="mark" src="/brand/mark-curl.svg?v=a93edc2f" width="32" height="32" alt=""><span class="brand-name">Preswap</span></a>
+    <a class="brand" href="/"><img class="mark" src="/brand/mark-bloom.svg?v=da32d33f" width="32" height="32" alt=""><span class="brand-name">Preswap</span></a>
     <p class="mono muted">Free checks, then trade or launch on Robinhood Chain (4663). Your wallet signs every step. Not financial advice.</p>
   </div>
   <div class="foot-row mono small">

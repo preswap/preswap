@@ -3,26 +3,27 @@
 @font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 :root {
-  /* Survey Grid: survey-sheet paper, ink, one cobalt accent + its light tint */
-  --paper: #fbfcfe;
-  --paper-2: #f2f5fb;
-  --ink: #0a0e1a;
-  --ink-2: #3b4256;
-  --ink-3: #5f6679;
-  --rule: #dfe4ee;
-  --rule-2: #c9d1e1;
-  --accent: #2448d8;       /* cobalt: primary actions + key words */
-  --accent-ink: #ffffff;
-  --accent-soft: #8fadff;  /* dither tint */
-  --accent-wash: #eef2ff;
-  --accent-mid: #5b7cf0;   /* dither base for text: 3:1+ on paper */
+  /* Pixel Bloom: a black stage, white type, light that breaks into pixels. One cool accent; red stays for risk only. */
+  --paper: #050608;
+  --paper-2: #0d0f14;
+  --ink: #f2f4f8;
+  --ink-2: #b3b9c7;
+  --ink-3: #868d9c;
+  --rule: #1f222a;
+  --rule-2: #2e323c;
+  --accent: #4d8dff;       /* cobalt light: actions + key words */
+  --accent-ink: #050608;
+  --accent-soft: #24407e;
+  --accent-wash: rgba(77, 141, 255, .10);
+  --accent-mid: #7fb2ff;
+  --glow: #46d0ff;         /* cyan core of the bloom */
   /* status only (never decoration) */
-  --risk-high: #d1361b;
-  --risk-high-wash: #fdeeea;
-  --risk-high-text: #b42d14; /* red for small text on tinted backgrounds: 4.5:1+ on the washes */
-  --risk-mid: #9a5c00;
-  --risk-mid-wash: #fdf4e3;
-  --ok: #1f7a4d;
+  --risk-high: #ff5a48;
+  --risk-high-wash: rgba(255, 90, 72, .12);
+  --risk-high-text: #ff7a6b;
+  --risk-mid: #f2a93b;
+  --risk-mid-wash: rgba(242, 169, 59, .12);
+  --ok: #3ccf8e;
 
   --font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;

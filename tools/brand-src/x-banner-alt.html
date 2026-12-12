@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url(../../web/fonts/Geist-Variable.woff2);font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(../../web/fonts/GeistMono-Variable.woff2);font-weight:100 900}
+body{margin:0;width:1500px;height:500px;background:#0b1020;font-family:Geist,sans-serif;overflow:hidden;position:relative;color:#eef1f8}
+canvas{position:absolute;left:0;top:0;width:1500px;height:500px;image-rendering:pixelated}
+h1{position:absolute;margin:0;font-weight:600;letter-spacing:-.045em;line-height:.98}
+.d{color:#6d8bff}.r{color:#ff6a4d}
+.m{position:absolute;font:500 15px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#8aa2ff}
+.u{position:absolute;right:72px;bottom:40px;font:500 26px "Geist Mono",monospace;color:#eef1f8;background:#0b1020;padding:6px 12px;border:1px solid #313c63}
+.tag{position:absolute;font:500 14px "Geist Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;background:#0b1020;border:1px solid #ff6a4d;color:#ff8a72}
+.wave{position:absolute;image-rendering:pixelated}
+</style></head><body>
+<canvas id="c" width="375" height="125"></canvas>
+<div id="txt"></div>
+<script type="module">
+const v = new URLSearchParams(location.search).get('v') || 'a';
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 375, H = 125;
+const B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map((n) => (n + .5) / 16);
+const th = (i, y) => B[(y & 3) * 4 + (i & 3)];
+const im = x.createImageData(W, H);
+const put = (i, y, col) => { i = Math.round(i); y = Math.round(y); if (i < 0 || y < 0 || i >= W || y >= H) return; const k = (y * W + i) * 4; im.data[k] = col[0]; im.data[k+1] = col[1]; im.data[k+2] = col[2]; im.data[k+3] = 255; };
+const NAVY = [11,16,32], DEEP = [20,36,110], COB = [36,72,216], MID = [91,124,240], SOFT = [143,173,255], FOAM = [190,205,255], WHITE = [238,241,248], RED = [255,106,77], GRID = [30,40,74];
+const grid = (y0, y1) => { for (let gx = 12; gx < W; gx += 25) for (let gy = y0; gy < y1; gy += 25) for (const [a, b] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]) put(gx + a, gy + b, GRID); };
+const sea = (SURF, calm = 1) => { for (let i = 0; i < W; i++) { const u = i / W, sw = calm * (1.6 * Math.sin(u * 22) + 1 * Math.sin(u * 51 + 1.1));
+  for (let y = 0; y < H; y++) { const top = SURF + sw; if (y < top) continue; const d = (y - top) / (H - top), val = .78 - d * .66 + .06 * Math.sin(i * .31 + y * .7);
+    if (y - top < 1.2) { put(i, y, (i & 1) ? FOAM : MID); continue; } if (val > th(i, y)) put(i, y, val > .62 ? COB : DEEP); } } };
+const ring = (cx, cy, r, col, dash = 18) => { for (let a = 0; a < Math.PI * 2; a += .5 / r) { if (Math.floor(a / (Math.PI / dash)) % 2) continue; put(cx + r * Math.cos(a), cy + r * Math.sin(a), col); } };
+const hook = (hx, hy, s, col, from) => { for (let y = from; y < hy + s * .4; y++) { put(hx + s, y, col); put(hx + s + 1, y, col); }
+  for (let a = 0; a <= Math.PI * 1.15; a += .04) { put(hx + s * Math.cos(a), hy + s * .5 + s * Math.sin(a), col); put(hx + 1 + s * Math.cos(a), hy + s * .5 + s * Math.sin(a), col); }
+  put(hx - s, hy + s * .3, col); put(hx - s + 1, hy + s * .2, col); put(hx - s + 1, hy + s * .3, col); };
+const bobber = (bx, by) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (dx * dx + dy * dy <= 10) put(bx + dx, by + dy, dy < 0 ? WHITE : COB); put(bx, by - 4, WHITE); put(bx, by - 5, WHITE); };
+const coin = (cx, cy) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const r = dx * dx + dy * dy; if (r <= 10 && r >= 5) put(cx + dx, cy + dy, SOFT); } put(cx, cy, SOFT); };
+const html = (s) => { document.getElementById('txt').innerHTML = s; };
+
+if (v === 'a') {
+  // A · "What's under the token": six floats on a calm sea; five lines end in a token, one in a hook the scanner catches
+  grid(10, 64); const SURF = 70; sea(SURF, .6);
+  const xs = [128, 160, 192, 224, 256, 288];
+  xs.forEach((bx, k) => { const bad = k === 3; const end = bad ? 100 : 92 + (k % 2) * 6;
+    for (let y = SURF + 3; y < end; y++) if ((y & 1) || bad) put(bx, y, bad ? [255,150,130] : SOFT);
+    bobber(bx, SURF - 1); if (bad) { hook(bx - 6, end, 6, RED, end); ring(bx, end + 7, 13, WHITE); } else coin(bx, end + 3); });
+  html(`<h1 style="right:72px;top:74px;font-size:66px;text-align:right">Check the <span class="d">token</span>.<br>Then <span class="d">trade</span> it<span class="r">.</span></h1>
+    <div class="tag" style="left:${(224 + 16) * 4}px;top:${(100 + 2) * 4}px">this one hides a hook</div><div class="u">preswap.cloud</div>`);
+}
+if (v === 'b') {
+  // B · "Sonar": a ping goes down from the surface; tokens come back as quiet blips, one comes back as a red hook
+  grid(10, 50); const SURF = 56; sea(SURF, .5);
+  const sx = 200, sy = SURF - 1;
+  for (let r = 14; r <= 84; r += 14) for (let a = .12; a < Math.PI - .12; a += .45 / r) if (Math.floor(a * r / 3) % 2 === 0) put(sx + r * Math.cos(a), sy + r * Math.sin(a), r % 28 ? MID : SOFT);
+  // the beam: a wedge of lighter dither at one angle
+  for (let r = 4; r < 84; r++) for (let a = 2.05; a < 2.2; a += .3 / r) if (.35 > th(Math.round(sx + r * Math.cos(a)), Math.round(sy + r * Math.sin(a)))) put(sx + r * Math.cos(a), sy + r * Math.sin(a), FOAM);
+  for (let dy = -2; dy <= 0; dy++) for (let dx = -6; dx <= 6; dx++) put(sx + dx, sy - 2 + dy, dy === 0 ? WHITE : SOFT); // the boat
+  for (const [bx, by] of [[176, 78], [250, 90], [268, 112], [160, 108]]) { put(bx, by, WHITE); put(bx + 1, by, WHITE); put(bx, by + 1, WHITE); put(bx + 1, by + 1, WHITE); ring(bx, by, 4, MID, 6); }
+  hook(219, 100, 6, RED, 94); ring(220, 106, 12, RED, 10);
+  html(`<h1 style="right:72px;top:46px;font-size:58px;text-align:right">See what's under<br>the <span class="d">token</span><span class="r">.</span></h1>
+    <div class="m" style="right:72px;top:176px">sell test · tax · creator share · hook risks</div>
+    <div class="tag" style="left:${236 * 4}px;top:${100 * 4}px">hook found</div><div class="u">preswap.cloud</div>`);
+}
+if (v === 'c') {
+  // C · "Mascot scene": the Curl wave in front of a striped pixel sun, almost no words (Rabby / Phantom style)
+  const SURF = 96; grid(10, 90);
+  const cx = 188, cy = 70, R = 46;
+  for (let y = 0; y < SURF; y++) for (let i = cx - R; i <= cx + R; i++) { const d = Math.hypot(i - cx, y - cy); if (d > R) continue;
+    const band = Math.floor((y - (cy - R)) / 5), gap = y > cy - 6 && (y - (cy - R)) % 5 === 4; if (gap) continue;
+    const t = (y - (cy - R)) / (2 * R); put(i, y, t < .35 ? [52,74,170] : t < .6 ? [40,60,150] : t < .8 ? [30,48,128] : [24,38,104]); }
+  sea(SURF, .7);
+  html(`<img class="wave" src="../../web/brand/mark-curl-clear.svg" style="left:${(cx - 44) * 4}px;top:${(SURF - 80) * 4}px;width:352px;height:352px" alt="">
+    <div class="m" style="left:72px;top:64px;color:#a9b6dc">check the token · then trade it</div><div class="u">preswap.cloud</div>`);
+}
+x.putImageData(im, 0, 0);
+</script></body></html>

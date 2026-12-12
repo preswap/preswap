@@ -72,7 +72,35 @@ function lure(n, bg = NAVY) {
   return svg(n, rects(out), bg);
 }
 
-const MARKS = { curl: ['A · Curl', 'A breaking wave whose curl is the hook. Foam on the crest, deep cobalt below, red barb at the tip.', curl],
+
+// D — BLOOM: the Curl recoloured as light (Pixel Bloom UI): white core on the crest, cyan to cobalt to deep below,
+// a warm streak on the rising face, and the back of the wave breaking into loose pixels. Red barb stays: the risk.
+const INK = '#050608', B_CORE = '#e8f6ff', B_CYAN = '#46d0ff', B_COB = '#2f6bff', B_DEEP = '#1430a8', B_WARM = '#ff5a78';
+const bh = (i, j) => { let n = Math.imul(i * 374761393 + j * 668265263, 1274126177); n ^= n >>> 13; return ((Math.imul(n, 1103515245) >>> 0) % 1000) / 1000; };
+function bloom(n, bg = INK) {
+  const g = coverage(CURL, n), b = coverage(BACK, n), out = [];
+  const top = []; for (let i = 0; i < n; i++) { top[i] = n; for (let j = 0; j < n; j++) if (g[j][i] >= 0.5) { top[i] = j; break; } }
+  // loose pixels where the back swell would be: denser low, thinning upward (skipped at favicon size)
+  if (n >= 24) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    if (g[j][i] >= 0.5 || b[j][i] < 0.3) continue;
+    const p = 0.25 + 0.6 * (j / n) * b[j][i];
+    if (bh(i, j) < p) out.push([i, j, bh(j, i) < 0.35 ? B_CYAN : bh(i + 7, j) < 0.6 ? B_COB : B_DEEP]);
+  }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    if (g[j][i] < 0.5) continue;
+    const d = (j - top[i]) / n, t = BAYER[j % 4][i % 4];
+    let col = d < 0.05 ? B_CORE : d < 0.12 ? (t < 0.7 ? B_CYAN : B_CORE) : d < 0.24 ? (t < 0.6 ? B_COB : B_CYAN) : d < 0.4 ? (t < 0.75 ? B_COB : B_DEEP) : (t < 0.3 ? B_COB : B_DEEP);
+    if (i < n * 0.42 && j > n * 0.38 && d < 0.11) col = d < 0.04 ? B_CORE : B_WARM;
+    out.push([i, j, col]);
+  }
+  const tip = [Math.round(n * 0.745), Math.round(n * 0.44)];
+  out.push([tip[0], tip[1], '#ff4d3d']);
+  if (n >= 24) out.push([tip[0] + 1, tip[1], '#ff4d3d'], [tip[0], tip[1] + 1, '#ff4d3d'], [tip[0] + 1, tip[1] + 1, '#ff4d3d']);
+  return svg(n, rects(out), bg);
+}
+
+const MARKS = { bloom: ['D · Bloom', 'The Curl as light: white core on the crest, a warm streak on the face, the back breaking into pixels. Red barb = the risk.', bloom],
+  curl: ['A · Curl', 'A breaking wave whose curl is the hook. Foam on the crest, deep cobalt below, red barb at the tip.', curl],
   lines: ['B · Scanlines', 'Stacked scan lines that swell into the terrain wave. A red reading sits on the crest.', lines],
   lure: ['C · Lure', 'A hook dropped into a dithered sea. The barb, in red, hides under the surface: the trap you cannot see from the chart.', lure] };
 window.MARKS = MARKS;
