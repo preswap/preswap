@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preswap — check the token, then trade it</title>
+<meta name="description" content="Free pre-trade check for Robinhood Chain: see what a Uniswap v4 hook can do to your swap, what a round trip really costs, and who bought in the first minute.">
+<meta name="theme-color" content="#fbfcfe">
+<link rel="canonical" href="%SITE_URL%/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Preswap">
+<meta property="og:title" content="Preswap — check the token, then trade it">
+<meta property="og:description" content="Free pre-trade check for Robinhood Chain: hook permissions, a simulated buy-and-sell, token transfer tax, and who bought first.">
+<meta property="og:url" content="%SITE_URL%/">
+<meta property="og:image" content="%SITE_URL%/og.png?v=ffc1383f">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="%SITE_URL%/og.png?v=ffc1383f">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fa807172">
+<link rel="manifest" href="/site.webmanifest?v=0351ea0d">
+<link rel="icon" href="/favicon.svg?v=21a2f6ec" type="image/svg+xml">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css?v=40b071d5">
+<link rel="stylesheet" href="/css/site.css?v=a2cf84df">
+<script type="module" src="/js/app.js?v=0d8e9c2d"></script>
+  <meta name="twitter:site" content="@preswapcloud">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<a class="skip" href="#q">Skip to the checker</a>
+
+<header class="nav frame">
+  <a class="brand" href="/" aria-label="Preswap home">
+    <img class="mark" src="/brand/mark-curl.svg?v=a93edc2f" width="32" height="32" alt="">
+    <span class="brand-name">Preswap</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#check">Check</a>
+    <a href="/launch">Launch</a>
+    <a href="#radar">Radar</a>
+    <a href="#decoder">Hook bits</a>
+    <a href="#wallet">Wallet</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-actions">
+    <button type="button" class="btn btn-sm wallet-btn" data-connect><span class="btn-label">Connect wallet</span><svg class="ic spin" aria-hidden="true"><use href="/icons.svg#i-loader-circle"/></svg></button>
+    <a class="btn btn-solid btn-sm nav-cta" href="#check">Check a token <svg class="ic arrow" aria-hidden="true"><use href="/icons.svg#i-arrow-right"/></svg></a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO + CHECKER -->
+  <section class="hero frame grid-box" id="check">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <p class="eyebrow"><span class="sq"></span>Robinhood Chain · Uniswap v4 hooks</p>
+    <h1 class="hero-title" id="hero-title"><span class="sr">Check the token. Then trade it.</span>
+      <span class="line" aria-hidden="true">Check the <span class="dither">token</span>.</span>
+      <span class="line" aria-hidden="true">Then <span class="dither">trade</span> it.</span>
+    </h1>
+    <p class="hero-sub">Paste a token. In seconds: can you sell it back, does it tax you, how much does the creator hold. Then the full check of the pool's hook, a simulated buy-and-sell and who bought first. Trade or launch from the same page, signed in your own wallet.</p>
+
+    <form class="checker" id="scan-form" autocomplete="off" novalidate>
+      <label class="sr" for="q">Token address or v4 pool id</label>
+      <div class="field">
+        <svg class="ic field-ic" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
+        <input id="q" name="q" type="text" inputmode="text" spellcheck="false" placeholder="Token, pool id or link" aria-describedby="q-help q-err">
+        <button class="btn btn-solid" type="submit" id="scan-btn">
+          <span class="btn-label">Check</span>
+          <svg class="ic spin" aria-hidden="true"><use href="/icons.svg#i-loader-circle"/></svg>
+        </button>
+      </div>
+      <p class="help err-text" id="q-err" role="alert" hidden></p>
+      <p class="help" id="q-help">Paste an address or a GeckoTerminal, DexScreener or explorer link. Try a live example:
+        <button type="button" class="chip" data-q="0x378A50eaC56f45Fb74e4cE7F1962dbCA33515c14">MCD token</button>
+        <span id="example-chips"></span>
+      </p>
+      <p class="hero-links mono"><a href="#watch">Watchlist <span id="watch-count"></span></a><a href="/launch">Launch a token with Launch Blocks</a><a href="#radar">New pools, graded live</a></p>
+    </form>
+
+    <div class="terrain-wrap" aria-hidden="true">
+      <canvas id="terrain"></canvas>
+      <div class="terrain-legend mono"><span class="dot-hi"></span> red pixels = new pools graded D or F by the radar, live</div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <p class="sr" id="scan-status" role="status" aria-live="polite"></p>
+  <section class="frame result" id="result" hidden>
+    <div class="quick" id="quick" hidden></div>
+    <div class="steps mono" id="steps"></div>
+    <div id="result-body"></div>
+  </section>
+
+  <!-- TICKER -->
+  <section class="ticker" aria-label="Newest pools on Robinhood Chain">
+    <div class="ticker-track mono" id="ticker"><span class="muted">Loading new pools…</span></div>
+  </section>
+
+  <!-- WHAT WE CHECK -->
+  <section class="frame grid-box checks fx sec-ink fx-dots">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <div class="split">
+      <h2 class="h2 reveal">Every check,<br>then the trade.</h2>
+      <p class="lead reveal">Every number comes from Robinhood Chain or GeckoTerminal when you ask (some reads are cached for a few minutes). If we can't read it, you see "—", not a guess.</p>
+    </div>
+    <div class="check-grid">
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-scan-line"/></svg></span>
+        <h3>Hook X-ray</h3>
+        <p class="mono">Finds the hook behind each v4 pool and reads its 14 permission bits, proxy slots and Sourcify status.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-activity"/></svg></span>
+        <h3>Round-trip cost</h3>
+        <p class="mono">Quotes a tiny buy, then sells it back, through the official V4Quoter. Cost above the listed fee shows up.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-shield-alert"/></svg></span>
+        <h3>Real swap vs quote</h3>
+        <p class="mono">Runs the same buy and sell through the Universal Router in a simulation. A hook that quotes well and executes badly gets caught.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-triangle-alert"/></svg></span>
+        <h3>Who can pull the LP</h3>
+        <p class="mono">Reads every v4 liquidity position and its owner: burned, locker contract, the pool creator or a plain wallet. Flags pulled pools.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-radar"/></svg></span>
+        <h3>Who holds the supply</h3>
+        <p class="mono">Top holders from Transfer logs and live balances, pools left out. Shows what the creator and launch-minute wallets still hold.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-info"/></svg></span>
+        <h3>Owner switches + delayed sells</h3>
+        <p class="mono">Finds tax, blacklist, pause and mint functions in the token code, and re-tests a sell 1 hour, 1 day and 7 days ahead.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-crosshair"/></svg></span>
+        <h3>Launch buyers</h3>
+        <p class="mono">Who traded in the first minute, who bought in the launch block, who flipped within ten minutes.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-wallet"/></svg></span>
+        <h3>Wallet check</h3>
+        <p class="mono">Spots EIP-7702 delegations — the trick sweeper bots use to drain a wallet the moment funds land.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-ruler"/></svg></span>
+        <h3>Size simulator</h3>
+        <p class="mono">Quotes your buy and sell at $10 to $50,000 and finds the biggest size that stays under 1%, 3% and 10% cost.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-crosshair"/></svg></span>
+        <h3>Pons launch intel</h3>
+        <p class="mono">For Pons v2 tokens: wallets exempted from the snipe tax, what they still hold, and the creator's other launches.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-arrow-left-right"/></svg></span>
+        <h3>Trade with the brakes on</h3>
+        <p class="mono">Buy or sell from the result. Simulated from your wallet first; buys into a pool whose sell test failed are refused.</p>
+      </article>
+      <article class="check reveal">
+        <span class="tile"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-bell"/></svg></span>
+        <h3>Watchlist alerts</h3>
+        <p class="mono">Watch what you bought. Preswap re-checks it and alerts you if selling breaks, tax rises, liquidity drains or the creator sells.</p>
+      </article>
+    </div>
+    <div class="band">
+      <p>Hooks run on most v4 trades on Robinhood Chain.<br><span class="muted">Bitquery counted 74.5% of v4 trades going through a hook.</span></p>
+      <div class="band-stat"><span class="mono" data-stat="scansTotal">—</span><small class="mono">checks run here</small></div>
+      <div class="band-stat"><span class="mono" data-stat="radarPools">—</span><small class="mono">pools on the radar</small></div>
+    </div>
+  </section>
+
+  <!-- ROUND TRIP DIAGRAM -->
+  <section class="frame grid-box trip fx sec-wash fx-grid">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <p class="eyebrow"><span class="sq"></span>How the cost test works</p>
+    <h2 class="h2 reveal">Buy a little. Sell it back.<br>Compare with the label.</h2>
+    <ol class="trip-steps" id="trip">
+      <li><button type="button" aria-pressed="true" data-step="0"><span class="mono">01</span> Quote a buy</button></li>
+      <li><button type="button" aria-pressed="false" data-step="1"><span class="mono">02</span> Quote the sell</button></li>
+      <li><button type="button" aria-pressed="false" data-step="2"><span class="mono">03</span> Remove price impact</button></li>
+      <li><button type="button" aria-pressed="false" data-step="3"><span class="mono">04</span> Compare</button></li>
+    </ol>
+    <div class="trip-stage">
+      <svg class="trip-svg" viewBox="0 0 640 170" role="img" aria-label="Diagram: quote in, pool with hook, quote out">
+        <rect x="8" y="55" width="150" height="60" class="box"/>
+        <text x="83" y="80" class="t">ETH / USDG in</text><text x="83" y="100" class="t mono" id="trip-in">0.50 USD</text>
+        <rect x="245" y="35" width="150" height="100" class="box box-accent"/>
+        <text x="320" y="70" class="t">v4 pool</text><text x="320" y="92" class="t mono">+ hook?</text><text x="320" y="112" class="t mono small" id="trip-fee">listed fee</text>
+        <rect x="482" y="55" width="150" height="60" class="box"/>
+        <text x="557" y="80" class="t">back out</text><text x="557" y="100" class="t mono" id="trip-out">—</text>
+        <path d="M158 85 H245" class="wire"/><path d="M395 85 H482" class="wire"/>
+        <circle r="5" class="packet" id="packet"/>
+      </svg>
+      <p class="trip-copy" id="trip-copy">We ask the official Uniswap V4Quoter what a tiny buy returns. It runs the pool and its hook in a simulation — nothing is signed, nothing is sent.</p>
+    </div>
+  </section>
+
+  <!-- RADAR -->
+  <section class="frame grid-box radar fx fx-sweep" id="radar">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="sq live"></span>Launch radar · live</p>
+        <h2 class="h2 reveal">New pools, graded<br>as they appear.</h2>
+      </div>
+      <div class="radar-tools">
+        <p class="lead">Dust and spoof pools are dropped. Each new v4 pool gets its hook read automatically. Radar letters come from permission flags only, so the best a fresh pool gets here is B. Open a pool for the full buy-and-sell and token test. <span class="muted mono" id="radar-updated"></span></p>
+        <div class="seg" role="group" aria-label="Filter radar">
+          <button type="button" class="seg-btn" aria-pressed="true" data-filter="all">All</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-filter="hook">Has hook</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-filter="risk">D / F only</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table" id="radar-table">
+        <thead><tr><th>Grade</th><th>Pool</th><th class="col-dex">DEX</th><th class="num col-liq">Liquidity</th><th>Hook</th><th class="num col-age">Age</th><th><span class="sr">Action</span></th></tr></thead>
+        <tbody><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-sm mt-12" id="radar-more" hidden>Show all new pools</button>
+  </section>
+
+  <!-- HOOK BIT DECODER (interactive tool) -->
+  <section class="frame grid-box decoder fx sec-ink fx-rain" id="decoder">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="sq"></span>Tool · hook bit decoder</p>
+        <h2 class="h2 reveal">A hook's powers are<br>written in its address.</h2>
+      </div>
+      <p class="lead">Uniswap v4 stores a hook's permissions in the last 14 bits of its address. Paste any hook, or flip the bits yourself, and read what that hook is allowed to do.</p>
+    </div>
+    <div class="decoder-in">
+      <label class="sr" for="hook-in">Hook address</label>
+      <input id="hook-in" class="input mono" type="text" spellcheck="false" placeholder="0x… hook address" value="0x89c9FB50d1f03192230FFB1c279BB6E7d3Fe6aCc" aria-describedby="hook-err">
+      <span class="mono decoder-hex" id="hook-hex">0x2acc</span>
+    </div>
+    <p class="help err-text" id="hook-err" hidden>That is not a 0x address (0x + 40 characters).</p>
+    <div class="bits" id="bits" role="group" aria-label="Permission bits, 13 to 0"></div>
+    <ul class="bit-notes" id="bit-notes"></ul>
+  </section>
+
+  <!-- WATCHLIST -->
+  <section class="frame grid-box watch fx fx-dots-light" id="watch">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="sq"></span>Watchlist</p>
+        <h2 class="h2 reveal">Bought it?<br>We keep checking.</h2>
+      </div>
+      <p class="lead reveal">Press Watch on any result. Every few minutes Preswap re-runs the quick check and compares: selling stops working, tax goes up, liquidity drops by half, or the creator sells. Your list lives in this browser only, and alerts fire while a Preswap tab is open.</p>
+    </div>
+    <div class="watch-bar">
+      <button type="button" class="btn btn-sm" id="watch-alerts"><svg class="ic" aria-hidden="true"><use href="/icons.svg#i-bell"/></svg><span class="btn-label">Turn on browser alerts</span></button>
+      <button type="button" class="btn btn-sm" id="watch-refresh"><span class="btn-label">Check all now</span><svg class="ic spin" aria-hidden="true"><use href="/icons.svg#i-loader-circle"/></svg></button>
+      <span class="mono muted small" id="watch-next"></span>
+    </div>
+    <div id="watch-list" class="watch-list"><p class="empty-note mono muted">Nothing watched yet. Check a token, then press <strong>Watch</strong>.</p></div>
+  </section>
+
+  <!-- WALLET -->
+  <section class="frame grid-box wallet fx sec-wash fx-grid">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="sq"></span>Wallet check</p>
+        <h2 class="h2 reveal">Is your wallet<br>still yours?</h2>
+      </div>
+      <p class="lead">Since EIP-7702, a wallet can hand its code to a contract with one signature. Sweeper bots use it to empty wallets instantly. Check any address — no connection needed.</p>
+    </div>
+    <form class="checker" id="wallet-form" autocomplete="off" novalidate>
+      <label class="sr" for="w">Wallet address</label>
+      <div class="field">
+        <svg class="ic field-ic" aria-hidden="true"><use href="/icons.svg#i-wallet"/></svg>
+        <input id="w" type="text" spellcheck="false" placeholder="0x… wallet address" aria-describedby="wallet-result">
+        <button class="btn btn-solid" type="submit"><span class="btn-label">Check wallet</span><svg class="ic spin" aria-hidden="true"><use href="/icons.svg#i-loader-circle"/></svg></button>
+      </div>
+    </form>
+    <div id="wallet-result" aria-live="polite"></div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="frame grid-box faq fx fx-dots-light" id="faq">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <h2 class="h2 reveal">Straight answers.</h2>
+    <div class="faq-list">
+      <details><summary>Does a good grade mean it is safe?</summary><p>No. A grade sums up what code is <em>able</em> to do and what a simulation returned right now. It cannot read intent, and it cannot see what happens off-chain. Teams still rug pools with clean hooks.</p></details>
+      <details><summary>Can a hook fool the simulation?</summary><p>Yes. A hook can act differently inside a real transaction than inside the quoter. That is why a hook that can change swap amounts, or can be upgraded, stays flagged even when the simulated cost looks fine.</p></details>
+      <details><summary>Where do the numbers come from?</summary><p>Pools, prices and liquidity: GeckoTerminal (network "robinhood"). Hooks, fees, quotes, swaps, LP positions and holder balances: Robinhood Chain RPC, Uniswap v4 PoolManager, StateView, V4Quoter, PositionManager and Universal Router (simulated with eth_simulateV1, never sent). Source verification: Sourcify. Nothing is invented; missing data shows "—".</p></details>
+      <details><summary>Why does the deep check take a while?</summary><p>There is no paid indexer behind it. We read every liquidity position and up to 50,000 transfers straight from the public RPC, then check live balances. On busy tokens that takes up to a minute, so the quick result shows first. If a token has a very long history, holder shares are marked as lower bounds.</p></details>
+      <details><summary>Do I need to connect a wallet?</summary><p>Not to check anything: every check is read-only. You connect only to trade or launch, and your own wallet shows and signs each step. We never ask for a seed phrase or a private key — if a site using our name does, it is fake.</p></details>
+      <details><summary>What runs my trade or launch?</summary><p>Pools on the shared launch hook trade through that protocol's own router, and launches go through its launcher, built with its official open-source SDK (MIT). Those contracts are verified on Sourcify but have no independent audit yet. Every other Uniswap v4 pool trades through Uniswap's Universal Router. Before you sign, we simulate the exact transaction from your wallet and set the minimum you receive from that simulation. We refuse to route a buy into a pool whose sell test failed; selling is always allowed.</p></details>
+      <details><summary>What about stock tokens?</summary><p>Some pools on Robinhood Chain trade tokenized stocks. Those tokens are not available to US persons, and their supply uses a multiplier. Our checks read the pool and hook, not the legal status of the asset.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. It is a data tool. Do your own research.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer frame sec-ink">
+  <div class="foot-row">
+    <a class="brand" href="/"><img class="mark" src="/brand/mark-curl.svg?v=a93edc2f" width="32" height="32" alt=""><span class="brand-name">Preswap</span></a>
+    <p class="mono muted">Free checks, then trade or launch on Robinhood Chain (4663). Your wallet signs every step. Not financial advice.</p>
+  </div>
+  <div class="foot-row mono small">
+    <span>Data: <a href="https://www.geckoterminal.com/robinhood/pools" rel="noopener" target="_blank">GeckoTerminal</a> · <a href="https://developers.uniswap.org/docs/protocols/v4/deployments" rel="noopener" target="_blank">Uniswap v4</a> · <a href="https://sourcify.dev" rel="noopener" target="_blank">Sourcify</a> · <a href="https://bitquery.io/investigations/uniswap-v4-hooks-robinhood-chain" rel="noopener" target="_blank">Bitquery research</a></span>
+    <span>Follow <a href="https://x.com/preswapcloud" rel="noopener" target="_blank">@preswapcloud</a> on X</span>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

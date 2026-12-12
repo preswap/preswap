@@ -1,0 +1,83 @@
+# Preswap
+
+**Check the token. Then trade it.** Free safety checks for Uniswap v4 pools and tokens on Robinhood Chain, with optional trading and Hookr launches signed in your own wallet.
+
+Live: https://preswap.cloud
+
+Paste a token address, a v4 pool id, or a GeckoTerminal / DexScreener / explorer link. In a few seconds Preswap answers *can I sell it back*, *does it tax me* and *how much does the creator hold*; the full check follows.
+
+## What it checks
+
+| Check | How |
+|---|---|
+| First answers | Sell-back and tax from the token's own transfer code in `eth_simulateV1`, creator or owner share, top-pool liquidity. A few seconds. |
+| Hook X-ray | Decodes the 14 permission bits in the hook address, reads proxy slots and `owner()`, checks Sourcify verification. |
+| Buy-and-sell cost | Quotes a tiny buy and sell through the official V4Quoter at two sizes, so price impact is separated from a hidden cut. |
+| Real swap vs quote | Sends the same trade through the Universal Router in `eth_simulateV1`. A hook that quotes well and executes badly shows up here. |
+| Token transfer test | Runs the token's own transfer code (pool → fresh wallet → pool) to catch blacklists and transfer taxes, then sells again with the clock moved forward 1 hour, 1 day and 7 days. |
+| Who can pull the liquidity | Reads every v4 LP position and its owner: burned, a contract, the pool creator, or a plain wallet. |
+| Who holds the supply | Top holders from Transfer logs plus live balances, including the pool creator and wallets that bought in the launch window. |
+| Admin switches | Matches function selectors in the token bytecode: tax, blacklist, pause, mint, limits. |
+| Launch buyers | First swaps after pool creation: launch-block buys, the creator buying its own pool, quick flips. |
+| Wallet check | Flags EIP-7702 delegations (the pattern sweeper bots use on hijacked wallets). |
+| Launch Radar | New Robinhood Chain pools every 90 seconds, hook flags read automatically. |
+| Size simulator | Quotes a buy and sell-back from $10 to $50,000 and finds the largest size under 1%, 3% and 10% cost. |
+| Pons launch intel | For Pons v2 tokens: wallets exempted from the snipe tax, their holdings, the creator's other launches. |
+| Hookr pools | Reads the frozen Hook Blocks of pools on Hookr's shared hook and lists every charge in plain words. |
+
+## Act on it (optional, signed in your wallet)
+
+- **Trade.** Buy or sell from a pool card. Hookr pools go through HookrRouter (built with the official [hookr-sdk](https://www.npmjs.com/package/hookr-sdk), MIT); other v4 pools through Uniswap's Universal Router. The exact transaction is simulated from your wallet first and the minimum you receive is set from that simulation. Buys into a pool whose sell test failed are refused; D, F and unfinished grades need an explicit confirmation; sells are never blocked. Approvals are for the exact amount.
+- **Launch.** `/launch` builds a token launch with Hook Blocks through Hookr's launcher, simulates it from your wallet and lists every charge before you sign. Hookr's contracts have no independent audit yet.
+- **Watchlist.** Watch a token and Preswap re-runs the first answers every 5 minutes while a tab is open, alerting when selling breaks, tax rises, liquidity halves or the creator sells. The list stays in your browser.
+- **Share card.** A 1200×675 PNG of the result, drawn in your browser.
+
+Preswap never asks for a seed phrase or private key and never holds funds.
+
+Grades run from A to F. A check that could not finish is shown as **?**, never as a pass. For a token, the headline grade is the worst of its biggest pools with real liquidity, so a clean side pool cannot hide a bad main one.
+
+## Limits
+
+- A hook can change behaviour after you check it. A grade describes the moment of the check.
+- Watchlist alerts only run while a Preswap tab is open.
+- Everything uses a public RPC and GeckoTerminal. Busy tokens can take about a minute for the deep check, and holder figures for tokens with long histories are lower bounds (the page says how much of the supply it could trace).
+- Not financial advice. Stock tokens on Robinhood Chain are not available to US persons.
+
+## Run it locally
+
+Requires Node.js 22.13 or newer (uses the built-in `node:sqlite`).
+
+```bash
+npm install
+cp .env.example .env      # set SITE_URL=http://localhost:5890 for local use
+npm run local             # http://localhost:5890
+npm test                  # unit tests
+npm run test:live         # tests against Robinhood Chain mainnet (read-only)
+```
+
+No keys are needed to run it. The checks are read-only; trades and launches are only signed by the visitor's own wallet.
+
+## API
+
+Same-origin JSON endpoints used by the page (rate limited per IP):
+
+- `GET /api/quick?q=<token>`: first answers (sell, tax, creator share, liquidity)
+- `GET /api/scan?q=<token | pool id>`: quick check
+- `GET /api/deep?q=<token | pool id>`: quick check plus LP owners, holders and real-swap test
+- `GET /api/launch?q=<pool id>`: launch buyers
+- `GET /api/wallet?q=<address>`: EIP-7702 check
+- `GET /api/sizes?q=<pool id>&usd=<amount>`: size simulator
+- `GET /api/radar`: newest pools
+- `POST /api/swap`, `POST /api/launch-plan`, `POST /api/claims`: build unsigned, pre-simulated transactions for the caller's wallet (JSON body, same-origin only)
+
+## Data sources
+
+Robinhood Chain RPC, GeckoTerminal (network `robinhood`), Sourcify. No paid indexer.
+
+## Credits
+
+With thanks to [Hookr](https://hookr.fun), whose HookrScan showed how readable hook permission bits are, and whose MIT-licensed hookr-sdk powers trading and launching on Hookr pools. Preswap is an independent project and is not affiliated with Hookr or Robinhood.
+
+## License
+
+MIT

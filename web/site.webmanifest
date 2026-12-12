@@ -1,0 +1,21 @@
+{
+  "name": "Preswap",
+  "short_name": "Preswap",
+  "description": "Read the hook before you swap. Pre-trade checks for Robinhood Chain.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfcfe",
+  "theme_color": "#fbfcfe",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

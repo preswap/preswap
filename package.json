@@ -1,0 +1,26 @@
+{
+  "name": "preswap",
+  "version": "0.1.0",
+  "private": true,
+  "homepage": "https://preswap.cloud",
+  "description": "Trader-side safety checks for Uniswap v4 hook pools on Robinhood Chain",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "local": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/unit/*.test.js\"",
+    "test:live": "node --disable-warning=ExperimentalWarning --test --test-timeout=240000 \"test/live/*.test.js\"",
+    "bump": "node tools/bump-versions.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "hookr-sdk": "1.9.0",
+    "viem": "^2.58.13"
+  },
+  "devDependencies": {
+    "geist": "^1.10.0",
+    "lucide-static": "^1.90.0"
+  }
+}

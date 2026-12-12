@@ -1,0 +1,8 @@
+
+body{margin:0;padding:32px;font:14px/1.4 Geist,system-ui,sans-serif;background:#fbfcfe;color:#0b1020}
+h2{font-weight:500;margin:0 0 4px}.row{display:flex;gap:16px;align-items:end;margin:12px 0 36px;flex-wrap:wrap}
+.c{display:grid;place-items:center;gap:6px;padding:14px;border:1px solid #dfe4ef;border-radius:4px;min-width:72px}.c span{font:11px monospace;color:#5f6679}
+.dk{background:#0b1020}.dk span{color:#9aa3bd}img{image-rendering:pixelated}
+.banner{width:600px;height:200px;background:#0b1020;color:#fbfcfe;display:flex;align-items:center;gap:20px;padding:0 40px;border-radius:4px;box-sizing:border-box}
+.banner b{font-size:44px;font-weight:600;letter-spacing:-.03em}.banner i{margin-left:auto;font:12px monospace;color:#9aa3bd;font-style:normal}
+p{color:#3b4256;max-width:70ch;margin:0}

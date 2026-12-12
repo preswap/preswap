@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url(../../web/fonts/Geist-Variable.woff2);font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(../../web/fonts/GeistMono-Variable.woff2);font-weight:100 900}
+body{margin:0;width:1500px;height:500px;background:#0b1020;font-family:Geist,sans-serif;overflow:hidden;position:relative;color:#eef1f8}
+canvas{position:absolute;left:0;bottom:0;width:1500px;height:300px;image-rendering:pixelated}
+.e{position:absolute;right:72px;top:92px;font:500 18px "Geist Mono",monospace;color:#8aa2ff;letter-spacing:.08em;text-transform:uppercase}
+h1{position:absolute;right:72px;top:128px;margin:0;font-size:76px;line-height:.98;letter-spacing:-.045em;font-weight:600;text-align:right}
+.d{color:#6d8bff}
+.r{color:#ff6a4d}
+.u{position:absolute;right:72px;bottom:40px;font:500 26px "Geist Mono",monospace;color:#eef1f8;background:#0b1020;padding:6px 12px;border:1px solid #313c63}
+</style></head><body>
+<canvas id="t" width="250" height="50"></canvas>
+<div class="e">Robinhood Chain · Uniswap v4</div>
+<h1>Check the <span class="d">token</span>.<br>Then <span class="d">trade</span> it<span class="r">.</span></h1>
+<div class="u">preswap.cloud</div>
+<script type="module">
+// the hero terrain, as ordered-dither pixels, swelling up on the left (the avatar sits bottom-left on X)
+const c=document.getElementById('t'),x=c.getContext('2d'),W=250,H=50,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const im=x.createImageData(W,H);
+for(let i=0;i<W;i++){const u=i/W,s=1-u*.8,r=H*(.22+.6*s)*(.66+.18*Math.sin(u*9.1)+.1*Math.sin(u*23.7)+.05*Math.sin(u*51+1.3));
+for(let y=0;y<H;y++){const yb=H-y,k=(y*W+i)*4;let col=[11,16,32],a=0;if(yb<r){const d=r-yb,l=Math.abs(Math.sin(d*.2+2.4*Math.sin(u*7)+y*.02)),v=(.32+.5*(1-d/r))*Math.min(1,d/5)*(1-u*.55);
+if(!(l<.1&&d>3)&&v>B[(y&3)*4+(i&3)]){col=v>.66||l>.985?[109,139,255]:[36,72,216];a=255}}
+im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=a}}
+x.putImageData(im,0,0);
+</script></body></html>

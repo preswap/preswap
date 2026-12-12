@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch a token with Launch Blocks — Preswap</title>
+<meta name="description" content="Launch a token on Robinhood Chain with Launch Blocks: anti-snipe, sandwich guard, exit clock, creator cut. Simulated from your wallet before you sign.">
+<meta name="theme-color" content="#fbfcfe">
+<link rel="canonical" href="%SITE_URL%/launch">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Preswap">
+<meta property="og:title" content="Launch a token with Launch Blocks — Preswap">
+<meta property="og:description" content="Launch a token on Robinhood Chain with Launch Blocks: anti-snipe, sandwich guard, exit clock, creator cut. Simulated from your wallet before you sign.">
+<meta property="og:url" content="%SITE_URL%/launch">
+<meta property="og:image" content="%SITE_URL%/og.png?v=ffc1383f">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="%SITE_URL%/og.png?v=ffc1383f">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fa807172">
+<link rel="manifest" href="/site.webmanifest?v=0351ea0d">
+<link rel="icon" href="/favicon.svg?v=21a2f6ec" type="image/svg+xml">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css?v=40b071d5">
+<link rel="stylesheet" href="/css/site.css?v=a2cf84df">
+<script type="module" src="/js/launch.js?v=0dfdf992"></script>
+  <meta name="twitter:site" content="@preswapcloud">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<a class="skip" href="#launch-form">Skip to the launch form</a>
+
+<header class="nav frame">
+  <a class="brand" href="/" aria-label="Preswap home">
+    <img class="mark" src="/brand/mark-curl.svg?v=a93edc2f" width="32" height="32" alt="">
+    <span class="brand-name">Preswap</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#check">Check</a>
+    <a href="/launch">Launch</a>
+    <a href="/#radar">Radar</a>
+    <a href="/#decoder">Hook bits</a>
+    <a href="/#wallet">Wallet</a>
+    <a href="/#faq">FAQ</a>
+  </nav>
+  <div class="nav-actions">
+    <button type="button" class="btn btn-sm wallet-btn" data-connect><span class="btn-label">Connect wallet</span><svg class="ic spin" aria-hidden="true"><use href="/icons.svg#i-loader-circle"/></svg></button>
+    <a class="btn btn-solid btn-sm nav-cta" href="/#check">Check a token <svg class="ic arrow" aria-hidden="true"><use href="/icons.svg#i-arrow-right"/></svg></a>
+  </div>
+</header>
+
+<main>
+  <section class="frame grid-box launch-page" id="launch">
+    <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+    <p class="eyebrow"><span class="sq"></span>Launch · Launch Blocks · Robinhood Chain</p>
+    <h1 class="h2">Launch a token<br>with its rules built in.</h1>
+    <p class="hero-sub">Pick the Launch Blocks, and we build the launch with a verified launch contract on Robinhood Chain (through its official SDK), simulate it from your wallet, and list every charge in plain words. You sign it in your wallet. The rules freeze when the pool opens.</p>
+
+    <div class="launch-grid">
+      <form class="launch-form" id="launch-form" data-launch-form novalidate>
+        <fieldset>
+          <legend class="size-label">Token</legend>
+          <label for="l-name">Name</label>
+          <input class="input" id="l-name" name="name" maxlength="32" autocomplete="off" placeholder="Morning Tide" required>
+          <label for="l-symbol">Symbol</label>
+          <input class="input" id="l-symbol" name="symbol" maxlength="11" autocomplete="off" placeholder="TIDE" required>
+          <label for="l-tag">Tagline <span class="muted">(optional, on chain)</span></label>
+          <input class="input" id="l-tag" name="tagline" maxlength="160" autocomplete="off" placeholder="One line about the token">
+        </fieldset>
+
+        <fieldset>
+          <legend class="size-label">Launch Blocks</legend>
+          <label class="tog"><input type="checkbox" name="sandwichGuard" checked><span><strong>Sandwich Guard</strong> Charges a wallet up to 10% for buying and selling in the same block; the token's holders claim it.</span></label>
+          <label class="tog"><input type="checkbox" name="exitClock" checked><span><strong>Exit Clock</strong> 1% on a sale right after buying, falling to 0% over 24 hours held. Paid to LPs.</span></label>
+          <label class="tog"><input type="checkbox" name="recapture" checked><span><strong>Arbitrage recapture</strong> Arbitrage profit on the pool goes back to it instead of to bots.</span></label>
+          <p class="note">Anti-Snipe (10% tax falling to 0% over 5 minutes) and the dynamic swap fee are always on in the launch contract's core rules.</p>
+          <label for="l-cut">Creator cut per trade <output id="l-cut-out" class="mono">0%</output></label>
+          <input type="range" id="l-cut" name="creatorCutBps" min="0" max="500" step="10" value="0">
+          <label for="l-cap">Wallet cap during launch <output id="l-cap-out" class="mono">off</output></label>
+          <input type="range" id="l-cap" name="walletCapBps" min="0" max="500" step="10" value="0">
+        </fieldset>
+
+        <fieldset>
+          <legend class="size-label">Opening</legend>
+          <label for="l-mc">Starting market cap (USD)</label>
+          <input class="input" id="l-mc" name="marketCapUsd" inputmode="numeric" autocomplete="off" placeholder="20000">
+          <label for="l-dev">Dev buy (ETH) <span class="muted">(optional, locked 7 days)</span></label>
+          <input class="input" id="l-dev" name="devBuyEth" inputmode="decimal" autocomplete="off" placeholder="0">
+        </fieldset>
+
+        <button type="submit" class="btn btn-solid"><span class="btn-label">Review launch</span><svg class="ic spin" aria-hidden="true"><use href="/icons.svg#i-loader-circle"/></svg></button>
+        <p class="note">Reviewing is free and sends nothing. You need a wallet connected so the launch can be simulated from your address.</p>
+      </form>
+
+      <aside class="launch-review">
+        <div class="launch-out" id="launch-out">
+          <p class="size-label">What your buyers will see</p>
+          <ul class="charges" id="preview-charges"></ul>
+          <p class="note">Updates as you change the blocks. The exact list comes from the launch SDK when you press Review.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="frame grid-box faq">
+    <p class="eyebrow"><span class="sq"></span>Before you launch</p>
+    <div class="faq-list">
+      <details><summary>Who runs the launch?</summary><p>A third-party launch protocol on Robinhood Chain: its shared hook <a class="mono" href="https://robinhoodchain.blockscout.com/address/0x89c9FB50d1f03192230FFB1c279BB6E7d3Fe6aCc" rel="noopener" target="_blank">0x89c9…6aCc</a>, launcher and router, verified on Sourcify. They have no independent audit yet; read the contracts before launching. Preswap only builds the call with the protocol's official SDK and checks it in a simulation first. The protocol keeps a share of block fees and a launch fee, both shown before you sign.</p></details>
+      <details><summary>Can I change the rules later?</summary><p>No. Launch Blocks are frozen when the pool opens, for you and for the protocol.</p></details>
+      <details><summary>Where does the creator cut go?</summary><p>Straight to the wallet that launches.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer frame sec-ink">
+  <div class="foot-row">
+    <a class="brand" href="/"><img class="mark" src="/brand/mark-curl.svg?v=a93edc2f" width="32" height="32" alt=""><span class="brand-name">Preswap</span></a>
+    <p class="mono muted">Free checks, then trade or launch on Robinhood Chain (4663). Your wallet signs every step. Not financial advice.</p>
+  </div>
+  <div class="foot-row mono small">
+    <span>Data: <a href="https://www.geckoterminal.com/robinhood/pools" rel="noopener" target="_blank">GeckoTerminal</a> · <a href="https://developers.uniswap.org/docs/protocols/v4/deployments" rel="noopener" target="_blank">Uniswap v4</a> · <a href="https://sourcify.dev" rel="noopener" target="_blank">Sourcify</a> · <a href="https://bitquery.io/investigations/uniswap-v4-hooks-robinhood-chain" rel="noopener" target="_blank">Bitquery research</a></span>
+    <span>Follow <a href="https://x.com/preswapcloud" rel="noopener" target="_blank">@preswapcloud</a> on X</span>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
