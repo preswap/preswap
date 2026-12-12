@@ -32,7 +32,7 @@ npx preswap 0x378A50eaC56f45Fb74e4cE7F1962dbCA33515c14   # first answers, then t
 npx preswap 0x… --fail-on D --json                      # for bots: exit 2 on D, F or ?
 ```
 
-The package lives in [cli/](cli/) (no dependencies, Node 18+) and calls the same API as the site.
+On npm as [`preswap`](https://www.npmjs.com/package/preswap). The source is in [cli/](cli/) (no dependencies, Node 18+) and calls the same API as the site.
 
 ## Act on it (optional, signed in your wallet)
 
