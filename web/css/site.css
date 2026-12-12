@@ -692,3 +692,17 @@ body { background: var(--paper); }
 .terrain-wrap { overflow: hidden; }
 .hero .help { color: var(--ink-2); text-shadow: 0 0 6px var(--paper), 0 0 14px var(--paper); }
 .hero .help .chip { background: rgba(5, 6, 8, .78); }
+
+/* social links: X, GitHub, npm */
+.socials { display: flex; align-items: center; gap: 4px; }
+.soc { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r); color: var(--ink-2);
+  transition: color .18s ease, background-color .18s ease, transform .18s ease; }
+.soc .ic { width: 17px; height: 17px; }
+.soc:hover { color: var(--ink); background: var(--paper-2); }
+.soc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--ink); }
+.soc:active { transform: scale(.94); }
+.foot-soc { padding: 20px 0 4px; gap: 8px; }
+.foot-soc .soc { width: 44px; height: 44px; border: 1px solid var(--rule-2); }
+.foot-soc .soc .ic { width: 20px; height: 20px; }
+@media (max-width: 760px) { .nav-soc { display: none; } }
+@media (prefers-reduced-motion: reduce) { .soc { transition: none; } }
