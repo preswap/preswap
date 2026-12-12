@@ -147,6 +147,19 @@ export async function planLaunch(input) {
 
 // ---------- swap on a Hookr pool ----------
 
+/** Pure: seconds in a "sells lock for …" rule, or null when no duration can be read (then nothing is excused). */
+export function lockSeconds(text) {
+  const m = String(text ?? '').match(/(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d)\b/i);
+  if (!m) return null;
+  const u = m[2].toLowerCase()[0];
+  return Math.round(Number(m[1]) * (u === 'd' ? 86400 : u === 'h' ? 3600 : u === 'm' ? 60 : 1));
+}
+/** Pure: is a failed sell-back explained by a lock that is still running? */
+export function lockStillOn(text, poolCreatedSec, nowSec) {
+  const s = lockSeconds(text);
+  return s != null && Number.isFinite(poolCreatedSec) && nowSec < poolCreatedSec + s;
+}
+
 /** Quote and build a swap through HookrRouter (exact input), simulated from the visitor's wallet. */
 export async function prepareHookrSwap({ poolId, side, amount, from, slippageBps = 100, tokenAddr }) {
   if (!isPoolId(poolId)) return { error: 'Not a v4 pool id.' };
@@ -203,7 +216,8 @@ export async function prepareHookrSwap({ poolId, side, amount, from, slippageBps
     if (!sb.ok) {
       // a pool that locks sells for a while is told apart from one that never lets you out
       const lock = (info?.charges ?? []).find((c) => /sells?\b[^.]*\block/i.test(c));
-      if (!lock) return { refused: true, error: 'Preswap will not route this buy: selling it back failed in a simulation from your wallet.', reasons: ['Selling right after buying reverted in a simulation from your wallet.'] };
+      // the lock only explains the failure while it is still running; after that it is a pool you cannot leave
+      if (!lock || !lockStillOn(lock, init.timestamp, Math.floor(Date.now() / 1000))) return { refused: true, error: 'Preswap will not route this buy: selling it back failed in a simulation from your wallet.', reasons: ['Selling right after buying reverted in a simulation from your wallet.'] };
       sellBack = `Selling right after buying fails in simulation. This pool's rules say: ${lock}`;
     }
   }

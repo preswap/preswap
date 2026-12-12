@@ -63,7 +63,7 @@ export const swapPath = (hook) => Boolean(hook && !hook.none && hook.flags?.some
 export function lpFeeFindings(lpFeePips, dynamic) {
   const pct = feePct(lpFeePips);
   // an open fee is a cost you can see before you trade; only a fee near a tax (10%+) is a red flag
-  if (pct >= 10) return [F('high', 'high-fee', `Swap fee is ${pct}%`, dynamic ? 'The dynamic fee is set very high right now.' : 'The pool itself charges this on every buy and sell.')];
+  if (pct >= 10) return [F('high', dynamic ? 'high-dynamic-fee' : 'high-fee', `Swap fee is ${pct}%`, dynamic ? 'The dynamic fee is set very high right now.' : 'The pool itself charges this on every buy and sell.')];
   if (pct > 1) return [F('medium', 'high-fee', `Swap fee is ${pct}%`, 'Higher than the usual 0.05–1% tiers. You pay it on the buy and again on the sell, so check for a cheaper pool.')];
   return [];
 }

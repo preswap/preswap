@@ -170,7 +170,10 @@ export async function prepareAnySwap(p) {
   if (p.side !== 'buy' && p.side !== 'sell') return { error: 'Side must be buy or sell.' };
   if (!Number.isInteger(p.slippageBps) || p.slippageBps < 10 || p.slippageBps > 2000) return { error: 'Slippage must be between 0.1% and 20%.' };
   const check = await scanPool(p.poolId).catch(() => null);
-  const g = gate(check, p.side);
+  // neither side is ETH or a stablecoin: selling here hands the wallet another token, so it gets the buy checks too
+  const noQuote = !QUOTES.has(init.key.currency0.toLowerCase()) && !QUOTES.has(init.key.currency1.toLowerCase());
+  const g = gate(check, p.side === 'buy' || noQuote ? 'buy' : 'sell');
+  if (p.side === 'sell' && noQuote && !g.refuse) { g.confirm = true; g.reasons = [...g.reasons, 'Selling here pays you in another token, not ETH or a stablecoin.']; }
   if (g.refuse) return { refused: true, error: 'Preswap will not route a buy into this pool: the checks found that selling does not work.', reasons: g.reasons, grade: check?.grade ?? null };
   const r = await prepareHookrSwap(p);
   if (r.ok) {

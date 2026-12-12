@@ -4,3 +4,4 @@ data/
 *.log
 .playwright-mcp/
 screenshots/
+tools/.private-patterns

@@ -108,7 +108,8 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 export async function openShare(data) {
   const canvas = await drawCard(data);
   const url = `${data.site}/?q=${data.token}`;
-  const text = `${data.symbol ?? 'This token'} on Preswap: grade ${data.grade ?? '?'}. ${(data.answers ?? []).slice(0, 3).map((a) => a.label).join(' · ')}. Checked with @preswapcloud. Not financial advice.`;
+  const safeSym = String(data.symbol ?? '').replace(/[^\w$.-]/g, '').slice(0, 16) || 'This token';
+  const text = `${safeSym} on Preswap: grade ${data.grade ?? '?'}. ${(data.answers ?? []).slice(0, 3).map((a) => a.label).join(' · ')}. Checked with @preswapcloud. Not financial advice.`;
   let dlg = document.getElementById('share-dlg');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'share-dlg'; dlg.className = 'share-dlg'; dlg.setAttribute('aria-labelledby', 'share-title'); document.body.appendChild(dlg); }
   const png = canvas.toDataURL('image/png');

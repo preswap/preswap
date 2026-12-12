@@ -53,6 +53,7 @@ async function main() {
   }
 
   const onlyQuick = args[0] === 'quick';
+  if (onlyQuick && failOn) throw new Error('--fail-on needs a grade, which only the full check gives: drop "quick".');
   const target = parseTarget(onlyQuick ? args[1] : args[0]);
 
   // first answers (tokens only; a pool id goes straight to the full check)
@@ -64,7 +65,7 @@ async function main() {
         console.log(`${bold(clean(q.name || q.symbol || target))} ${dim(clean(q.symbol))}`);
         console.log(Object.values(q.answers || {}).map((a) => byState(a.state)(clean(a.label))).join(dim('  ·  ')));
       }
-    } catch (e) { if (onlyQuick) throw e; if (!json) console.log(dim(`First answers unavailable: ${e.message}`)); }
+    } catch (e) { if (onlyQuick) throw e; if (!json) console.log(dim(`First answers unavailable: ${clean(e.message)}`)); }
     if (onlyQuick) return;
   } else if (onlyQuick) throw new Error('quick takes a token address; pass a pool id without "quick" for the full check.');
 
