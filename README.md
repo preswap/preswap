@@ -1,6 +1,6 @@
 # Preswap
 
-**Check the token. Then trade it.** Free safety checks for Uniswap v4 pools and tokens on Robinhood Chain, with optional trading and Hookr launches signed in your own wallet.
+**Check the token. Then trade it.** Free safety checks for Uniswap v4 pools and tokens on Robinhood Chain, with optional trading and token launches signed in your own wallet.
 
 Live: https://preswap.cloud
 
@@ -23,12 +23,12 @@ Paste a token address, a v4 pool id, or a GeckoTerminal / DexScreener / explorer
 | Launch Radar | New Robinhood Chain pools every 90 seconds, hook flags read automatically. |
 | Size simulator | Quotes a buy and sell-back from $10 to $50,000 and finds the largest size under 1%, 3% and 10% cost. |
 | Pons launch intel | For Pons v2 tokens: wallets exempted from the snipe tax, their holdings, the creator's other launches. |
-| Hookr pools | Reads the frozen Hook Blocks of pools on Hookr's shared hook and lists every charge in plain words. |
+| Launch-hook pools | Reads the frozen Launch Blocks of pools on the shared launch hook and lists every charge in plain words. |
 
 ## Act on it (optional, signed in your wallet)
 
-- **Trade.** Buy or sell from a pool card. Hookr pools go through HookrRouter (built with the official [hookr-sdk](https://www.npmjs.com/package/hookr-sdk), MIT); other v4 pools through Uniswap's Universal Router. The exact transaction is simulated from your wallet first and the minimum you receive is set from that simulation. Buys into a pool whose sell test failed are refused; D, F and unfinished grades need an explicit confirmation; sells are never blocked. Approvals are for the exact amount.
-- **Launch.** `/launch` builds a token launch with Hook Blocks through Hookr's launcher, simulates it from your wallet and lists every charge before you sign. Hookr's contracts have no independent audit yet.
+- **Trade.** Buy or sell from a pool card. Pools on the shared launch hook go through that protocol's own router (built with its official MIT-licensed SDK); other v4 pools through Uniswap's Universal Router. The exact transaction is simulated from your wallet first and the minimum you receive is set from that simulation. Buys into a pool whose sell test failed are refused; D, F and unfinished grades need an explicit confirmation; sells are never blocked. Approvals are for the exact amount.
+- **Launch.** `/launch` builds a token launch with Launch Blocks through a third-party launch contract on Robinhood Chain, simulates it from your wallet and lists every charge before you sign. Those contracts have no independent audit yet.
 - **Watchlist.** Watch a token and Preswap re-runs the first answers every 5 minutes while a tab is open, alerting when selling breaks, tax rises, liquidity halves or the creator sells. The list stays in your browser.
 - **Share card.** A 1200×675 PNG of the result, drawn in your browser.
 
@@ -76,7 +76,7 @@ Robinhood Chain RPC, GeckoTerminal (network `robinhood`), Sourcify. No paid inde
 
 ## Credits
 
-With thanks to [Hookr](https://hookr.fun), whose HookrScan showed how readable hook permission bits are, and whose MIT-licensed hookr-sdk powers trading and launching on Hookr pools. Preswap is an independent project and is not affiliated with Hookr or Robinhood.
+Data from GeckoTerminal, Sourcify and Robinhood Chain's public RPC. Open-source libraries are listed in `package.json`, each under its own license. Preswap is an independent project and is not affiliated with Robinhood.
 
 ## License
 

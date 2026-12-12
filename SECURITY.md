@@ -18,4 +18,4 @@ Please do not run load tests against https://preswap.cloud. It shares a public R
 
 - The official X account is the only one listed on https://preswap.cloud. There is no Preswap token unless the site and this README say so with a full contract address.
 - Preswap will never ask for a seed phrase or private key. The only signatures it asks for are the trade or launch transactions you start yourself, shown by your own wallet.
-- Trades on Hookr pools and launches use Hookr's contracts, which have no independent audit yet.
+- Trades on launch-hook pools and token launches use a third-party launch protocol's contracts, which have no independent audit yet.
