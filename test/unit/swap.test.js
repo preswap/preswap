@@ -61,3 +61,18 @@ test('an unfinished token or swap test needs confirmation even on a good grade',
   assert.deepEqual(g.reasons, ['Token transfer not tested']);
   assert.equal(gate({ grade: { letter: 'A' }, findings: [{ code: 'exec-skipped', level: 'low', title: 'Real swap not run' }] }, 'buy').confirm, true);
 });
+
+test('token side comes from the pool currencies, not the listing label', async () => {
+  const { tokenSideOf, acquiresRisk } = await import('../../server/lib/swap.js');
+  const WETH = '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', TOK = '0x18E674231A58c239Dc7DaeDcffE15Ec3A24cff5c';
+  const key = { currency0: WETH, currency1: TOK };
+  // a listing that calls WETH the base must not flip buy and sell
+  assert.equal(tokenSideOf(key, WETH), TOK.toLowerCase());
+  assert.equal(tokenSideOf({ currency0: '0x0000000000000000000000000000000000000000', currency1: TOK }, null), TOK.toLowerCase());
+  // two unknown tokens: the label breaks the tie, and both directions count as taking a risk
+  const A = '0x1111111111111111111111111111111111111111', B = '0x2222222222222222222222222222222222222222';
+  assert.equal(tokenSideOf({ currency0: A, currency1: B }, B), B.toLowerCase());
+  assert.equal(tokenSideOf({ currency0: A, currency1: B }, null), null);
+  assert.equal(acquiresRisk(A), true);
+  assert.equal(acquiresRisk(WETH), false);
+});

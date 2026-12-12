@@ -39,6 +39,19 @@ export function gate(scanResult, side) {
   return { refuse: false, confirm: false, reasons: [] };
 }
 
+// quote assets everyone prices in (native ETH, WETH, USDG): the other side of the pool is the token you take a risk on
+export const QUOTES = new Set(['0x0000000000000000000000000000000000000000', '0x0bd7d308f8e1639fab988df18a8011f41eacad73', '0x5fc5360d0400a0fd4f2af552add042d716f1d168']);
+/** Pure: which pool currency is the token. Known quote assets decide first; GeckoTerminal's base label is only a tie-break. */
+export function tokenSideOf(key, geckoBase) {
+  const c0 = key.currency0.toLowerCase(), c1 = key.currency1.toLowerCase();
+  const q0 = QUOTES.has(c0), q1 = QUOTES.has(c1);
+  if (q0 !== q1) return q0 ? c1 : c0;
+  const b = geckoBase?.toLowerCase();
+  return b === c0 || b === c1 ? b : null;
+}
+/** Pure: does this direction hand the wallet something that is not a known quote asset? Then it gets the buy checks, whatever the button says. */
+export const acquiresRisk = (tout) => !QUOTES.has(String(tout).toLowerCase());
+
 /** Pure: minimum output after slippage (basis points). */
 export const minOutOf = (expected, slippageBps) => (BigInt(expected) * BigInt(10_000 - slippageBps)) / 10_000n;
 
@@ -52,10 +65,9 @@ export async function prepareSwap({ poolId, side, amount, from, slippageBps = 10
   const [init, gt] = await Promise.all([findPoolInit(poolId), poolById(poolId)]);
   if (!init) return { error: 'Pool creation event not found.' };
   const key = init.key;
-  // which side is the token: GeckoTerminal's base token, or the non-native side of the pool key
-  const base = gt?.base?.address?.toLowerCase() ?? (key.currency0.toLowerCase() === ZERO ? key.currency1.toLowerCase() : null);
-  if (!base) return { error: 'Could not tell which side of this pool is the token yet.' };
-  if (base !== key.currency0.toLowerCase() && base !== key.currency1.toLowerCase()) return { error: 'The listed token is not one of this pool\'s two currencies, so buy and sell cannot be told apart. Nothing was built.' };
+  // which side is the token: decided from the pool's own currencies (known quote assets), GeckoTerminal's label only breaks a tie
+  const base = tokenSideOf(key, gt?.base?.address);
+  if (!base) return { error: 'Could not tell which side of this pool is the token, so buy and sell cannot be told apart. Nothing was built.' };
   const tokenIs0 = base === key.currency0.toLowerCase();
   const token = tokenIs0 ? key.currency0 : key.currency1;
   const quote = tokenIs0 ? key.currency1 : key.currency0;
@@ -75,7 +87,12 @@ export async function prepareSwap({ poolId, side, amount, from, slippageBps = 10
   const bal = nativeIn ? await client.getBalance({ address: user }) : await client.readContract({ address: tin, abi: ERC20, functionName: 'balanceOf', args: [user] });
   if (bal < amountIn) return { error: `Not enough ${nativeIn ? 'ETH' : iin.symbol ?? 'balance'}: you have ${formatUnits(bal, dIn)}.` };
   const check = await scanPool(poolId, gt).catch(() => null);
-  const g = gate(check, side);
+  // the buy checks follow what the wallet receives, not the label on the button
+  const risky = acquiresRisk(tout);
+  const g = gate(check, risky ? 'buy' : 'sell');
+  if (risky && check && check.token && check.token.toLowerCase() !== tout.toLowerCase() && !g.refuse) {
+    g.confirm = true; g.reasons = [...g.reasons, 'The safety check tested the other token in this pool, not the one you would receive.'];
+  }
   if (g.refuse) return { refused: true, error: 'Preswap will not route a buy into this pool: the checks found that selling does not work.', reasons: g.reasons, grade: check?.grade ?? null };
   const outBefore = nativeOut ? null : await client.readContract({ address: tout, abi: ERC20, functionName: 'balanceOf', args: [user] });
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
@@ -107,7 +124,7 @@ export async function prepareSwap({ poolId, side, amount, from, slippageBps = 10
   if (out === 0n) return { error: 'In simulation the swap went through but nothing arrived in your wallet. Do not trade this pool.' };
 
   // a buy must be sellable from this wallet too: sell what arrived back through the same pool, in the same simulated state
-  if (side === 'buy' && !nativeOut) {
+  if (risky && !nativeOut) {
     const MAX160 = (1n << 160n) - 1n, MAXU = (1n << 256n) - 1n;
     const back = [
       { to: tout, data: encodeFunctionData({ abi: ERC20, functionName: 'approve', args: [PERMIT2, MAXU] }), value: '0x0' },
@@ -156,6 +173,9 @@ export async function prepareAnySwap(p) {
   const g = gate(check, p.side);
   if (g.refuse) return { refused: true, error: 'Preswap will not route a buy into this pool: the checks found that selling does not work.', reasons: g.reasons, grade: check?.grade ?? null };
   const r = await prepareHookrSwap(p);
-  if (r.ok) Object.assign(r, { needsConfirm: g.confirm, warnings: g.confirm ? g.reasons : [], grade: check?.grade ?? null });
+  if (r.ok) {
+    const warnings = [...(g.confirm ? g.reasons : []), ...(r.sellBack ? [r.sellBack] : [])];
+    Object.assign(r, { needsConfirm: g.confirm || Boolean(r.sellBack), warnings, grade: check?.grade ?? null });
+  }
   return r;
 }

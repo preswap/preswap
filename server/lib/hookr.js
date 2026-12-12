@@ -189,6 +189,24 @@ export async function prepareHookrSwap({ poolId, side, amount, from, slippageBps
   steps.push(callOut(hk.buildSwap(m, { ...base, amountBound: minOut }), `${side === 'buy' ? 'Buy' : 'Sell'} through the launch router`, 'swap'));
   const sim = await simulate(user, steps);
   if (!sim.ok) return { error: sim.error };
+  // a buy must be sellable from this wallet too: sell the minimum it receives straight back, in the same simulated state
+  let sellBack = null;
+  if (side === 'buy' && !nativeOut) {
+    const back = { key, zeroForOne: !zeroForOne, amountSpecified: -minOut, amountBound: 1n,
+      sqrtPriceLimitX96: !zeroForOne ? hk.MIN_SQRT_PRICE_LIMIT : hk.MAX_SQRT_PRICE_LIMIT, recipient: user, deadline };
+    const backSteps = [];
+    const ba = hk.swapAllowance(m, back);
+    if (ba) for (const a of hk.buildApprovals(m, ba, 0n)) backSteps.push(callOut(a, 'Approve the sell-back (simulation only)', 'approve'));
+    backSteps.push(callOut(hk.buildSwap(m, back), 'Sell it back (simulation only)', 'swap'));
+    const sb = await simulate(user, [...steps, ...backSteps]);
+    if (!sb.ok && sb.step === undefined) return { error: sb.error };
+    if (!sb.ok) {
+      // a pool that locks sells for a while is told apart from one that never lets you out
+      const lock = (info?.charges ?? []).find((c) => /sells?\b[^.]*\block/i.test(c));
+      if (!lock) return { refused: true, error: 'Preswap will not route this buy: selling it back failed in a simulation from your wallet.', reasons: ['Selling right after buying reverted in a simulation from your wallet.'] };
+      sellBack = `Selling right after buying fails in simulation. This pool's rules say: ${lock}`;
+    }
+  }
   // pools with arbitrage recapture must carry the lane's gas floor plus their own: estimate + a sixth (SDK rule)
   const swapGas = BigInt(sim.gasUsed.at(-1));
   // the lane's gas floor is read fresh at build time (it can be raised): a stale floor reverts with InsufficientLaneGas
@@ -197,7 +215,7 @@ export async function prepareHookrSwap({ poolId, side, amount, from, slippageBps
   steps.at(-1).gas = toHex(hk.sendGasLimit(swapGas + swapGas / 6n > floor ? swapGas + swapGas / 6n : floor + swapGas / 6n, floor, 4663));
   return { ok: true, engine: 'hookr', chainId: 4663, from: user, side, poolId, router: HOOKR.router,
     tokenIn: { symbol: iin.symbol, amount: formatUnits(amountIn, iin.decimals) }, tokenOut: { symbol: iout.symbol },
-    expectedOut: formatUnits(out, iout.decimals), minOut: formatUnits(minOut, iout.decimals), slippageBps, charges: info?.charges ?? [], steps };
+    expectedOut: formatUnits(out, iout.decimals), minOut: formatUnits(minOut, iout.decimals), slippageBps, charges: info?.charges ?? [], sellBack, steps };
 }
 
 // ---------- claims ----------
