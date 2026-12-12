@@ -44,6 +44,9 @@ export async function wallet(address, opts) {
   return get('/api/wallet', a, opts);
 }
 
+/** Strip control characters and bidi overrides: token names come from whoever deployed the token. */
+export const clean = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+
 const ORDER = ['A', 'B', 'C', 'D', 'F'];
 /** true when `letter` is as bad as `threshold` or worse ('?' counts as failing: the check could not finish). */
 export function atOrWorse(letter, threshold) {

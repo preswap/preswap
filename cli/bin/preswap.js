@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { quick, check, wallet, parseTarget, atOrWorse, DEFAULT_API } from '../index.js';
+import { quick, check, wallet, parseTarget, atOrWorse, clean, DEFAULT_API } from '../index.js';
 
 const HELP = `preswap: check a Robinhood Chain token or Uniswap v4 pool before you swap
 
@@ -45,10 +45,10 @@ async function main() {
   if (args[0] === 'wallet') {
     const w = await wallet(args[1], opts);
     if (json) return console.log(JSON.stringify(w, null, 2));
-    console.log(`${bold(w.address)}`);
-    if (w.eip7702) console.log(red(`EIP-7702 delegation to ${w.delegate}. If you did not set this, treat the wallet as compromised.`));
+    console.log(`${bold(clean(w.address))}`);
+    if (w.eip7702) console.log(red(`EIP-7702 delegation to ${clean(w.delegate)}. If you did not set this, treat the wallet as compromised.`));
     else console.log(green(w.isContract ? 'Contract address (no EIP-7702 delegation).' : 'No EIP-7702 delegation.'));
-    console.log(dim(`nonce ${w.nonce}`));
+    console.log(dim(`nonce ${clean(w.nonce)}`));
     return;
   }
 
@@ -61,8 +61,8 @@ async function main() {
       const q = await quick(target, opts);
       if (json && onlyQuick) return console.log(JSON.stringify(q, null, 2));
       if (!json) {
-        console.log(`${bold(q.name || q.symbol || target)} ${dim(q.symbol || '')}`);
-        console.log(Object.values(q.answers || {}).map((a) => byState(a.state)(a.label)).join(dim('  ·  ')));
+        console.log(`${bold(clean(q.name || q.symbol || target))} ${dim(clean(q.symbol))}`);
+        console.log(Object.values(q.answers || {}).map((a) => byState(a.state)(clean(a.label))).join(dim('  ·  ')));
       }
     } catch (e) { if (onlyQuick) throw e; if (!json) console.log(dim(`First answers unavailable: ${e.message}`)); }
     if (onlyQuick) return;
@@ -73,19 +73,25 @@ async function main() {
   if (json) console.log(JSON.stringify(r, null, 2));
   else {
     const g = r.grade?.letter ?? '?';
-    const name = r.token?.name ? `${r.token.name} ${dim(r.token.symbol || '')}` : target;
-    console.log(`\n${byGrade(g)(bold(` ${g} `))}  ${bold(name)}`);
+    if (r.kind === 'pool') {
+      // a single pool: its own grade and findings
+      console.log(`\n${byGrade(g)(bold(` ${clean(g)} `))}  ${bold(clean(r.pool?.name || target))}  ${dim(usd(r.pool?.liquidityUsd) + ' liquidity')}`);
+      for (const f of (r.findings || []).filter((x) => x.level !== 'info')) console.log(`  ${byLevel(f.level)(clean(f.level).toUpperCase().padEnd(6))} ${clean(f.title)}`);
+    } else {
+    const name = r.token?.name ? `${clean(r.token.name)} ${dim(clean(r.token.symbol))}` : target;
+    console.log(`\n${byGrade(g)(bold(` ${clean(g)} `))}  ${bold(name)}`);
     const main = (r.pools || []).find((p) => p.pool?.address === r.headlinePool);
-    if (main) console.log(dim(`Grade set by ${main.pool.name} (${usd(main.pool.liquidityUsd)} liquidity)`));
+    if (main) console.log(dim(`Grade set by ${clean(main.pool.name)} (${usd(main.pool.liquidityUsd)} liquidity)`));
     const tf = (r.tokenFindings || []).filter((f) => f.level !== 'info');
-    if (tf.length) { console.log(`\n${bold('Token')}`); for (const f of tf) console.log(`  ${byLevel(f.level)(f.level.toUpperCase().padEnd(6))} ${f.title}`); }
+    if (tf.length) { console.log(`\n${bold('Token')}`); for (const f of tf) console.log(`  ${byLevel(f.level)(clean(f.level).toUpperCase().padEnd(6))} ${clean(f.title)}`); }
     if ((r.pools || []).length) {
       console.log(`\n${bold('Pools')}`);
       for (const p of r.pools.slice(0, 8)) {
         const l = p.grade?.letter ?? '?';
         const top = (p.findings || []).find((f) => f.level === 'high') || (p.findings || []).find((f) => f.level === 'medium');
-        console.log(`  ${byGrade(l)(l)}  ${(p.pool?.name || '').padEnd(22)} ${usd(p.pool?.liquidityUsd).padStart(12)}  ${top ? dim(top.title) : ''}`);
+        console.log(`  ${byGrade(l)(clean(l))}  ${clean(p.pool?.name).padEnd(22)} ${usd(p.pool?.liquidityUsd).padStart(12)}  ${top ? dim(clean(top.title)) : ''}`);
       }
+    }
     }
     const link = `${api.replace(/\/+$/, '')}/?q=${target}`;
     console.log(`\n${dim('Full report:')} ${link}\n${dim('Not financial advice.')}`);
@@ -93,4 +99,4 @@ async function main() {
   if (failOn && atOrWorse(r.grade?.letter ?? '?', failOn)) process.exitCode = 2;
 }
 
-main().catch((e) => { console.error(red(`preswap: ${e.message}`)); process.exitCode = 1; });
+main().catch((e) => { console.error(red(`preswap: ${clean(e.message)}`)); process.exitCode = 1; });
